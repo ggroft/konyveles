@@ -51,7 +51,19 @@ export const mockOrders: Order[] = [
     discount: 10,
     paymentType: "card",
     billNumber: "BILL-001",
+    referrer: "facebook",
     totalAmount: 450,
+    lineItems: [
+      {
+        id: "1-1",
+        orderId: "1",
+        recipeId: "1",
+        recipeName: "Summer Dress",
+        quantity: 2,
+        unitPrice: 250,
+        lineTotal: 500,
+      },
+    ],
   },
   {
     id: "2",
@@ -64,7 +76,19 @@ export const mockOrders: Order[] = [
     discount: 0,
     paymentType: "bank_transfer",
     billNumber: "BILL-015",
+    referrer: "facebook",
     totalAmount: 320,
+    lineItems: [
+      {
+        id: "2-1",
+        orderId: "2",
+        recipeId: "2",
+        recipeName: "Tote Bag",
+        quantity: 4,
+        unitPrice: 80,
+        lineTotal: 320,
+      },
+    ],
   },
   {
     id: "3",
@@ -78,6 +102,27 @@ export const mockOrders: Order[] = [
     discount: 15,
     paymentType: "cash",
     billNumber: "BILL-022",
+    referrer: "site",
     totalAmount: 580,
+    lineItems: [
+      {
+        id: "3-1",
+        orderId: "3",
+        recipeId: "1",
+        recipeName: "Summer Dress",
+        quantity: 1,
+        unitPrice: 250,
+        lineTotal: 250,
+      },
+      {
+        id: "3-2",
+        orderId: "3",
+        recipeId: "3",
+        recipeName: "Cushion Cover",
+        quantity: 3,
+        unitPrice: 110,
+        lineTotal: 330,
+      },
+    ],
   },
 ];

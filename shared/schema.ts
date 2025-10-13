@@ -29,5 +29,17 @@ export interface Order {
   discount: number;
   paymentType: "cash" | "card" | "bank_transfer" | "online";
   billNumber: string;
-  totalAmount?: number;
+  referrer: string;
+  totalAmount: number;
+  lineItems: OrderLine[];
+}
+
+export interface OrderLine {
+  id: string;
+  orderId: string;
+  recipeId: string;
+  recipeName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
 }
