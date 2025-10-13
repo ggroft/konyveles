@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,11 +14,39 @@ import {
 } from "@/components/ui/table";
 import type { Order } from "@shared/schema";
 import { useCustomers } from "@/contexts/customer-context";
+import { OrderFormDialog } from "@/components/order-form-dialog";
+
+// Mock recipes for order products
+const mockRecipes = [
+  {
+    id: "1",
+    name: "Summer Dress",
+    description: "Light and breezy summer dress",
+    instructions: "...",
+    materials: [],
+  },
+  {
+    id: "2",
+    name: "Tote Bag",
+    description: "Sturdy canvas tote bag",
+    instructions: "...",
+    materials: [],
+  },
+  {
+    id: "3",
+    name: "Cushion Cover",
+    description: "Decorative cushion cover",
+    instructions: "...",
+    materials: [],
+  },
+];
 
 export default function CustomerDetailPage() {
   const [, params] = useRoute("/customers/:id");
   const [, setLocation] = useLocation();
-  const { getCustomerById, getOrdersByCustomerId } = useCustomers();
+  const { getCustomerById, getOrdersByCustomerId, addOrder, updateOrder, deleteOrder } = useCustomers();
+  const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
+  const [editingOrder, setEditingOrder] = useState<Order | null>(null);
   const customerId = params?.id;
 
   const customer = customerId ? getCustomerById(customerId) : undefined;
@@ -107,6 +136,33 @@ export default function CustomerDetailPage() {
     });
   };
 
+  const handleAddOrder = (orderData: Omit<Order, "id">) => {
+    addOrder(orderData);
+    setIsOrderFormOpen(false);
+    console.log("Order added:", orderData);
+  };
+
+  const handleEditOrder = (order: Order) => {
+    setEditingOrder(order);
+    setIsOrderFormOpen(true);
+  };
+
+  const handleUpdateOrder = (orderData: Omit<Order, "id">) => {
+    if (editingOrder) {
+      updateOrder(editingOrder.id, orderData);
+      setEditingOrder(null);
+      setIsOrderFormOpen(false);
+      console.log("Order updated:", orderData);
+    }
+  };
+
+  const handleDeleteOrder = (orderId: string) => {
+    if (confirm("Are you sure you want to delete this order?")) {
+      deleteOrder(orderId);
+      console.log("Order deleted:", orderId);
+    }
+  };
+
   return (
     <div className="container mx-auto px-6 py-8 max-w-7xl">
       <div className="flex flex-col gap-6">
@@ -158,8 +214,19 @@ export default function CustomerDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>Order History</CardTitle>
+            <Button
+              size="sm"
+              onClick={() => {
+                setEditingOrder(null);
+                setIsOrderFormOpen(true);
+              }}
+              data-testid="button-add-order"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Order
+            </Button>
           </CardHeader>
           <CardContent>
             {customerOrders.length === 0 ? (
@@ -182,6 +249,7 @@ export default function CustomerDetailPage() {
                       <TableHead>Referrer</TableHead>
                       <TableHead>Bill Number</TableHead>
                       <TableHead className="text-right">Total</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -222,6 +290,26 @@ export default function CustomerDetailPage() {
                         <TableCell className="text-right font-medium" data-testid={`text-total-${order.id}`}>
                           ${order.totalAmount.toFixed(2)}
                         </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleEditOrder(order)}
+                              data-testid={`button-edit-order-${order.id}`}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleDeleteOrder(order.id)}
+                              data-testid={`button-delete-order-${order.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -231,6 +319,21 @@ export default function CustomerDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {customer && (
+        <OrderFormDialog
+          open={isOrderFormOpen}
+          onOpenChange={(open) => {
+            setIsOrderFormOpen(open);
+            if (!open) setEditingOrder(null);
+          }}
+          initialData={editingOrder || undefined}
+          customerId={customer.id}
+          customerReferrer={customer.referrer}
+          recipes={mockRecipes}
+          onSubmit={editingOrder ? handleUpdateOrder : handleAddOrder}
+        />
+      )}
     </div>
   );
 }
