@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Plus, Scissors } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -120,11 +120,32 @@ const mockRecipes: Recipe[] = [
 ];
 
 export default function RecipesPage() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const [recipes, setRecipes] = useState<Recipe[]>(mockRecipes);
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
+
+  // Handle URL params for edit/delete actions from detail page
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get("edit");
+    const deleteId = params.get("delete");
+
+    if (editId) {
+      const recipe = recipes.find((r) => r.id === editId);
+      if (recipe) {
+        setEditingRecipe(recipe);
+        setIsFormOpen(true);
+      }
+      // Clean up URL
+      window.history.replaceState({}, "", "/");
+    } else if (deleteId) {
+      setRecipes(recipes.filter((r) => r.id !== deleteId));
+      // Clean up URL
+      window.history.replaceState({}, "", "/");
+    }
+  }, [location]);
 
   const filteredRecipes = recipes.filter(
     (recipe) =>
