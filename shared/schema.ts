@@ -16,3 +16,18 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export interface Order {
+  id: string;
+  customerId: string;
+  orderNumber: string;
+  orderDate: string;
+  orderDeadline: string;
+  shipmentDate?: string;
+  shipmentType: "postal" | "courier" | "pickup";
+  paymentStatus: "pending" | "paid" | "overdue" | "cancelled";
+  discount: number;
+  paymentType: "cash" | "card" | "bank_transfer" | "online";
+  billNumber: string;
+  totalAmount?: number;
+}
