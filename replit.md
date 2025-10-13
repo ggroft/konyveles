@@ -1,0 +1,118 @@
+# Sewing Recipe Manager
+
+## Overview
+
+The Sewing Recipe Manager is a full-stack web application designed to help users organize and manage their sewing projects. The application allows users to create and manage sewing recipes (project patterns), track materials inventory, and maintain customer information. Built with a modern tech stack, it provides an intuitive interface for managing the complete lifecycle of sewing projects from planning to execution.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & UI Library**
+- **React 18** with TypeScript for type-safe component development
+- **Vite** as the build tool and development server for fast HMR (Hot Module Replacement)
+- **Wouter** for lightweight client-side routing instead of React Router
+- **Tailwind CSS** for utility-first styling with custom design tokens
+
+**Component Strategy**
+- **shadcn/ui** component library (New York style variant) providing pre-built, accessible UI components
+- Component library is locally managed with path aliases (@/components, @/lib, @/hooks)
+- Design system based on HSL color values with CSS custom properties for theming
+- Supports light/dark mode with theme persistence via localStorage
+
+**State Management**
+- **TanStack Query (React Query)** for server state management and data fetching
+- Currently using in-memory mock data (marked with "todo: remove mock functionality")
+- Optimistic updates and caching strategies configured via queryClient
+
+**Design Principles**
+- System-based design approach inspired by Notion and Linear
+- Warm terracotta/coral primary color (HSL: 25 60% 55%) to evoke craft aesthetic
+- Mobile-first responsive design with breakpoints at md (768px)
+- Spacing system based on Tailwind units (2, 4, 6, 8, 12, 16, 20, 24)
+- Inter font family for clean, readable typography
+
+### Backend Architecture
+
+**Server Framework**
+- **Express.js** with TypeScript running on Node.js
+- Custom Vite integration for development with middleware mode
+- Request/response logging middleware for API monitoring
+- Error handling middleware for centralized error responses
+
+**Database Layer**
+- **Drizzle ORM** configured for PostgreSQL
+- **Neon Database** serverless PostgreSQL as the database provider
+- Schema defined in TypeScript with Drizzle-Zod integration for validation
+- Migration management via drizzle-kit
+
+**Storage Pattern**
+- Abstract `IStorage` interface defining CRUD operations
+- Current implementation: `MemStorage` (in-memory storage for development)
+- Designed to be swapped with database-backed implementation
+- User schema defined with username/password fields (authentication ready)
+
+**API Design**
+- RESTful API structure with `/api` prefix convention
+- JSON request/response bodies
+- Session management ready (connect-pg-simple for PostgreSQL sessions)
+- Routes registered via centralized `registerRoutes` function
+
+### Data Models
+
+**Core Entities**
+1. **Recipes** - Sewing project patterns with name, description, instructions, and associated materials
+2. **Materials** - Inventory items with properties like name, type, unit of measure, dimensions, quantity, and unit price
+3. **Customers** - Client information including contact details, location (country/county/city), and referral source
+4. **Recipe Materials** - Junction table linking recipes to materials with quantities
+
+**Schema Features**
+- UUID primary keys generated via PostgreSQL `gen_random_uuid()`
+- Zod schemas derived from Drizzle tables for runtime validation
+- Type inference for Insert and Select operations
+
+### Build & Deployment
+
+**Development Workflow**
+- `npm run dev` - Development mode with tsx for TypeScript execution
+- `npm run build` - Production build (Vite for frontend, esbuild for backend)
+- `npm run db:push` - Push Drizzle schema changes to database
+- Replit-specific plugins for development (cartographer, dev-banner, runtime error overlay)
+
+**Production Strategy**
+- Frontend builds to `dist/public` directory
+- Backend bundles to `dist/index.js` as ESM module
+- Static file serving from built frontend
+- Environment variable `DATABASE_URL` required for database connection
+
+## External Dependencies
+
+### Third-Party UI Components
+- **Radix UI** - Headless UI primitives for accessibility (dialogs, dropdowns, popovers, etc.)
+- **Lucide React** - Icon library for consistent iconography
+- **cmdk** - Command menu component for search/filter functionality
+- **embla-carousel-react** - Carousel/slider component
+
+### Database & ORM
+- **Neon Database** (@neondatabase/serverless) - Serverless PostgreSQL provider
+- **Drizzle ORM** - TypeScript ORM with zod integration for schema validation
+- **connect-pg-simple** - PostgreSQL session store for Express sessions
+
+### Development Tools
+- **Replit Plugins** - Development tooling for Replit environment (cartographer, dev-banner, runtime-error-modal)
+- **date-fns** - Date utility library for formatting and manipulation
+- **class-variance-authority (CVA)** - Utility for managing component variants
+- **clsx** & **tailwind-merge** - Utility functions for conditional className composition
+
+### Validation & Forms
+- **Zod** - Schema validation library
+- **React Hook Form** with @hookform/resolvers for form state management and validation
+
+### Notes
+- Application is set up with Drizzle but currently uses mock in-memory data
+- Authentication infrastructure is partially in place (user schema, session store) but not fully implemented
+- Design guidelines document suggests a two-column layout (2/3 main + 1/3 sidebar) for desktop views
