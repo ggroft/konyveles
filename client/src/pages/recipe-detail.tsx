@@ -78,6 +78,7 @@ const mockRecipes: Record<string, {
   description: string;
   instructions: string;
   materials: RecipeMaterial[];
+  imageUrl?: string;
 }> = {
   "1": {
     id: "1",
@@ -134,6 +135,7 @@ export default function RecipeDetailPage() {
     description: string;
     instructions: string;
     materials: RecipeMaterial[];
+    imageUrl?: string;
   }) => {
     if (recipe) {
       setRecipe({
@@ -204,6 +206,21 @@ export default function RecipeDetailPage() {
             <Trash2 className="h-4 w-4 text-destructive" />
           </Button>
         </div>
+
+        {recipe.imageUrl && (
+          <Card>
+            <CardContent className="p-0">
+              <div className="w-full h-80 overflow-hidden rounded-md">
+                <img
+                  src={recipe.imageUrl}
+                  alt={recipe.name}
+                  className="w-full h-full object-cover"
+                  data-testid="img-recipe-detail"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
