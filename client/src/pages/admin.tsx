@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Settings, DollarSign, Ruler, Tag, Plus, Edit, Trash2 } from "lucide-react";
+import { useSettings } from "@/contexts/settings-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,57 +23,36 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface UnitOfMeasure {
-  id: string;
-  name: string;
-  abbreviation: string;
-}
-
-interface MaterialType {
-  id: string;
-  name: string;
-}
-
-//todo: remove mock functionality
-const initialUnitsOfMeasure: UnitOfMeasure[] = [
-  { id: "1", name: "Meter", abbreviation: "m" },
-  { id: "2", name: "Square Meter", abbreviation: "m²" },
-  { id: "3", name: "Piece", abbreviation: "pc" },
-  { id: "4", name: "Yard", abbreviation: "yd" },
-  { id: "5", name: "Kilogram", abbreviation: "kg" },
-];
-
-//todo: remove mock functionality
-const initialMaterialTypes: MaterialType[] = [
-  { id: "1", name: "Fabric" },
-  { id: "2", name: "Thread" },
-  { id: "3", name: "Notions" },
-  { id: "4", name: "Interfacing" },
-  { id: "5", name: "Elastic" },
-];
-
 export default function AdminPage() {
-  const [currency, setCurrency] = useState("USD");
-  const [currencySymbol, setCurrencySymbol] = useState("$");
+  const {
+    currency,
+    currencySymbol,
+    unitsOfMeasure,
+    materialTypes,
+    updateCurrency,
+    addUnitOfMeasure,
+    updateUnitOfMeasure,
+    deleteUnitOfMeasure,
+    addMaterialType,
+    updateMaterialType,
+    deleteMaterialType,
+  } = useSettings();
+
   const [isCurrencyDialogOpen, setIsCurrencyDialogOpen] = useState(false);
   const [tempCurrency, setTempCurrency] = useState(currency);
   const [tempCurrencySymbol, setTempCurrencySymbol] = useState(currencySymbol);
 
-  const [unitsOfMeasure, setUnitsOfMeasure] = useState<UnitOfMeasure[]>(initialUnitsOfMeasure);
   const [isUnitDialogOpen, setIsUnitDialogOpen] = useState(false);
-  const [editingUnit, setEditingUnit] = useState<UnitOfMeasure | null>(null);
+  const [editingUnit, setEditingUnit] = useState<{ id: string; name: string; abbreviation: string } | null>(null);
   const [unitForm, setUnitForm] = useState({ name: "", abbreviation: "" });
 
-  const [materialTypes, setMaterialTypes] = useState<MaterialType[]>(initialMaterialTypes);
   const [isTypeDialogOpen, setIsTypeDialogOpen] = useState(false);
-  const [editingType, setEditingType] = useState<MaterialType | null>(null);
+  const [editingType, setEditingType] = useState<{ id: string; name: string } | null>(null);
   const [typeForm, setTypeForm] = useState({ name: "" });
 
   const handleCurrencyUpdate = () => {
-    setCurrency(tempCurrency);
-    setCurrencySymbol(tempCurrencySymbol);
+    updateCurrency(tempCurrency, tempCurrencySymbol);
     setIsCurrencyDialogOpen(false);
-    console.log("Currency updated:", { currency: tempCurrency, symbol: tempCurrencySymbol });
   };
 
   const handleAddUnit = () => {
@@ -89,19 +69,9 @@ export default function AdminPage() {
 
   const handleSaveUnit = () => {
     if (editingUnit) {
-      setUnitsOfMeasure(
-        unitsOfMeasure.map((u) =>
-          u.id === editingUnit.id ? { ...u, ...unitForm } : u
-        )
-      );
-      console.log("Unit updated:", { id: editingUnit.id, ...unitForm });
+      updateUnitOfMeasure(editingUnit.id, unitForm);
     } else {
-      const newUnit = {
-        id: Date.now().toString(),
-        ...unitForm,
-      };
-      setUnitsOfMeasure([...unitsOfMeasure, newUnit]);
-      console.log("Unit added:", newUnit);
+      addUnitOfMeasure(unitForm);
     }
     setIsUnitDialogOpen(false);
     setEditingUnit(null);
@@ -110,8 +80,7 @@ export default function AdminPage() {
 
   const handleDeleteUnit = (id: string) => {
     if (confirm("Are you sure you want to delete this unit of measure?")) {
-      setUnitsOfMeasure(unitsOfMeasure.filter((u) => u.id !== id));
-      console.log("Unit deleted:", id);
+      deleteUnitOfMeasure(id);
     }
   };
 
@@ -129,19 +98,9 @@ export default function AdminPage() {
 
   const handleSaveType = () => {
     if (editingType) {
-      setMaterialTypes(
-        materialTypes.map((t) =>
-          t.id === editingType.id ? { ...t, ...typeForm } : t
-        )
-      );
-      console.log("Type updated:", { id: editingType.id, ...typeForm });
+      updateMaterialType(editingType.id, typeForm);
     } else {
-      const newType = {
-        id: Date.now().toString(),
-        ...typeForm,
-      };
-      setMaterialTypes([...materialTypes, newType]);
-      console.log("Type added:", newType);
+      addMaterialType(typeForm);
     }
     setIsTypeDialogOpen(false);
     setEditingType(null);
@@ -150,8 +109,7 @@ export default function AdminPage() {
 
   const handleDeleteType = (id: string) => {
     if (confirm("Are you sure you want to delete this material type?")) {
-      setMaterialTypes(materialTypes.filter((t) => t.id !== id));
-      console.log("Type deleted:", id);
+      deleteMaterialType(id);
     }
   };
 
