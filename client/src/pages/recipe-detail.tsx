@@ -63,6 +63,20 @@ export default function RecipeDetailPage() {
   
   const recipe = params?.id ? mockRecipes[params.id as keyof typeof mockRecipes] : null;
 
+  const handleEdit = () => {
+    if (recipe) {
+      // Navigate back to recipes page and trigger edit via URL param
+      setLocation(`/?edit=${recipe.id}`);
+    }
+  };
+
+  const handleDelete = () => {
+    if (recipe && confirm("Are you sure you want to delete this recipe?")) {
+      // Navigate back to recipes page and trigger delete via URL param
+      setLocation(`/?delete=${recipe.id}`);
+    }
+  };
+
   const getUnitLabel = (unit: string) => {
     switch (unit) {
       case "meter":
@@ -108,10 +122,10 @@ export default function RecipeDetailPage() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-3xl font-bold flex-1" data-testid="text-recipe-title">{recipe.name}</h1>
-          <Button variant="outline" size="icon" data-testid="button-edit-recipe-detail">
+          <Button variant="outline" size="icon" onClick={handleEdit} data-testid="button-edit-recipe-detail">
             <Edit className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" data-testid="button-delete-recipe-detail">
+          <Button variant="outline" size="icon" onClick={handleDelete} data-testid="button-delete-recipe-detail">
             <Trash2 className="h-4 w-4 text-destructive" />
           </Button>
         </div>
