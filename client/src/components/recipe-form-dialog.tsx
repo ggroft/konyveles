@@ -204,10 +204,7 @@ export function RecipeFormDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(open) => {
-      onOpenChange(open);
-      if (!open) resetForm();
-    }}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="dialog-recipe-form">
         <DialogHeader>
           <DialogTitle>{initialData ? "Edit Recipe" : "Add New Recipe"}</DialogTitle>
