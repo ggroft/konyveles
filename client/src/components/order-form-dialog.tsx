@@ -83,16 +83,18 @@ export function OrderFormDialog({
     if (open) {
       if (initialData) {
         setOrderNumber(initialData.orderNumber);
-        setOrderDate(initialData.orderDate);
-        setOrderDeadline(initialData.orderDeadline);
-        setShipmentDate(initialData.shipmentDate || "");
+        // Handle Date objects from backend
+        setOrderDate(typeof initialData.orderDate === 'string' ? initialData.orderDate : initialData.orderDate.toISOString().split("T")[0]);
+        setOrderDeadline(typeof initialData.orderDeadline === 'string' ? initialData.orderDeadline : initialData.orderDeadline.toISOString().split("T")[0]);
+        setShipmentDate(initialData.shipmentDate ? (typeof initialData.shipmentDate === 'string' ? initialData.shipmentDate : initialData.shipmentDate.toISOString().split("T")[0]) : "");
         setShipmentType(initialData.shipmentType);
         setPaymentStatus(initialData.paymentStatus);
         setPaymentType(initialData.paymentType);
         setDiscount(initialData.discount.toString());
         setBillNumber(initialData.billNumber);
         setReferrer(initialData.referrer);
-        setLineItems(initialData.lineItems);
+        // Line items come from backend with lineItems property
+        setLineItems((initialData as any).lineItems || []);
       } else {
         setOrderNumber("");
         setOrderDate(new Date().toISOString().split("T")[0]);
@@ -133,8 +135,9 @@ export function OrderFormDialog({
         recipeId: selectedRecipeId,
         recipeName: recipe.name,
         quantity: qty,
-        unitPrice: price,
-        lineTotal: qty * price,
+        unitPrice: price.toString(),
+        lineTotal: (qty * price).toString(),
+        createdAt: null,
       };
 
       if (editingLineItemIndex !== null) {
@@ -162,7 +165,8 @@ export function OrderFormDialog({
     const item = lineItems[index];
     setSelectedRecipeId(item.recipeId);
     setQuantity(item.quantity.toString());
-    setUnitPrice(item.unitPrice.toString());
+    // unitPrice is already a string from backend, ensure it's string
+    setUnitPrice(String(item.unitPrice));
     setEditingLineItemIndex(index);
     setShowLineItemForm(true);
   };
@@ -172,7 +176,7 @@ export function OrderFormDialog({
   };
 
   const calculateTotal = () => {
-    const subtotal = lineItems.reduce((sum, item) => sum + item.lineTotal, 0);
+    const subtotal = lineItems.reduce((sum, item) => sum + parseFloat(item.lineTotal), 0);
     const discountAmount = (subtotal * parseFloat(discount)) / 100;
     return subtotal - discountAmount;
   };
@@ -182,9 +186,9 @@ export function OrderFormDialog({
     onSubmit({
       customerId,
       orderNumber,
-      orderDate,
-      orderDeadline,
-      shipmentDate: shipmentDate || undefined,
+      orderDate: orderDate as any, // Backend expects string date
+      orderDeadline: orderDeadline as any, // Backend expects string date
+      shipmentDate: (shipmentDate || undefined) as any, // Backend expects string date
       shipmentType,
       paymentStatus,
       paymentType,
@@ -193,7 +197,7 @@ export function OrderFormDialog({
       referrer,
       totalAmount: calculateTotal(),
       lineItems,
-    });
+    } as any);
     onOpenChange(false);
   };
 
@@ -468,8 +472,8 @@ export function OrderFormDialog({
                         <TableRow key={item.id} data-testid={`row-line-item-${index}`}>
                           <TableCell className="font-medium">{item.recipeName}</TableCell>
                           <TableCell className="text-right">{item.quantity}</TableCell>
-                          <TableCell className="text-right">${item.unitPrice.toFixed(2)}</TableCell>
-                          <TableCell className="text-right font-medium">${item.lineTotal.toFixed(2)}</TableCell>
+                          <TableCell className="text-right">${parseFloat(item.unitPrice).toFixed(2)}</TableCell>
+                          <TableCell className="text-right font-medium">${parseFloat(item.lineTotal).toFixed(2)}</TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-1">
                               <Button
@@ -507,14 +511,14 @@ export function OrderFormDialog({
                 <div className="text-right">
                   <div className="text-sm text-muted-foreground">Subtotal:</div>
                   <div className="text-lg font-medium">
-                    ${lineItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2)}
+                    ${lineItems.reduce((sum, item) => sum + parseFloat(item.lineTotal), 0).toFixed(2)}
                   </div>
                 </div>
                 {parseFloat(discount) > 0 && (
                   <div className="text-right">
                     <div className="text-sm text-muted-foreground">Discount ({discount}%):</div>
                     <div className="text-lg font-medium text-destructive">
-                      -${((lineItems.reduce((sum, item) => sum + item.lineTotal, 0) * parseFloat(discount)) / 100).toFixed(2)}
+                      -${((lineItems.reduce((sum, item) => sum + parseFloat(item.lineTotal), 0) * parseFloat(discount)) / 100).toFixed(2)}
                     </div>
                   </div>
                 )}
