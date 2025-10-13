@@ -6,12 +6,22 @@ The Sewing Recipe Manager is a full-stack web application designed to help users
 
 ## Recent Changes (October 13, 2025)
 
+### Customer Order History Feature (Latest)
+- Added comprehensive order tracking for customers
+- Click on any customer in the table to view their order history
+- Customer detail page displays customer information and complete order history
+- Order history includes: order number, dates (order/deadline/shipment), shipment type, payment status, payment type, discount, bill number, and total amount
+- Payment status displayed as color-coded badges (paid/pending/overdue/cancelled)
+- CustomerContext manages customer and order state globally
+- Changes in customer list immediately reflect in detail pages
+- Empty state shows "No orders found" for customers without orders
+
 ### Recipe Image Upload Feature
 - Added image upload/modify/delete functionality to recipe forms
 - Images are stored as base64 data URLs for easy preview and display
-- Recipe cards now display uploaded images
+- Recipe cards now display uploaded images with resize-to-fit (object-contain)
 - Recipe detail pages show full-size recipe images
-- Upload UI includes drag-and-drop zone and file selection button
+- Upload UI includes file selection button
 - Change and remove buttons available when image is present
 
 ### Recipe Image Size Configuration
@@ -51,7 +61,9 @@ Preferred communication style: Simple, everyday language.
 
 **State Management**
 - **TanStack Query (React Query)** for server state management and data fetching
+- **React Context** for global state (SettingsContext, CustomerContext)
 - Currently using in-memory mock data (marked with "todo: remove mock functionality")
+- CustomerContext manages customer and order data globally
 - Optimistic updates and caching strategies configured via queryClient
 
 **Design Principles**
@@ -93,8 +105,9 @@ Preferred communication style: Simple, everyday language.
 1. **Recipes** - Sewing project patterns with name, description, instructions, associated materials, and optional image
 2. **Materials** - Inventory items with properties like name, type, unit of measure, dimensions, quantity, and unit price
 3. **Customers** - Client information including contact details, location (country/county/city), and referral source
-4. **Recipe Materials** - Junction table linking recipes to materials with quantities
-5. **Application Settings** - Centralized configuration for currency, units of measure, material types, and recipe image display preferences
+4. **Orders** - Customer order tracking with order number, dates (order/deadline/shipment), shipment type, payment status/type, discount, bill number, and total amount
+5. **Recipe Materials** - Junction table linking recipes to materials with quantities
+6. **Application Settings** - Centralized configuration for currency, units of measure, material types, and recipe image display preferences
 
 **Schema Features**
 - UUID primary keys generated via PostgreSQL `gen_random_uuid()`
