@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Trash2, Edit, Check, ChevronsUpDown } from "lucide-react";
+import { Plus, Trash2, Edit, Check, ChevronsUpDown, Upload, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Command,
@@ -63,12 +63,14 @@ interface RecipeFormDialogProps {
     description: string;
     instructions: string;
     materials: RecipeMaterial[];
+    imageUrl?: string;
   };
   onSubmit: (data: {
     name: string;
     description: string;
     instructions: string;
     materials: RecipeMaterial[];
+    imageUrl?: string;
   }) => void;
 }
 
@@ -83,6 +85,7 @@ export function RecipeFormDialog({
   const [description, setDescription] = useState(initialData?.description || "");
   const [instructions, setInstructions] = useState(initialData?.instructions || "");
   const [materials, setMaterials] = useState<RecipeMaterial[]>(initialData?.materials || []);
+  const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || "");
   
   // Material form state
   const [showMaterialForm, setShowMaterialForm] = useState(false);
@@ -99,17 +102,34 @@ export function RecipeFormDialog({
       setDescription(initialData.description);
       setInstructions(initialData.instructions);
       setMaterials(initialData.materials);
+      setImageUrl(initialData.imageUrl || "");
     } else {
       setName("");
       setDescription("");
       setInstructions("");
       setMaterials([]);
+      setImageUrl("");
     }
   }, [initialData]);
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageUrl("");
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ name, description, instructions, materials });
+    onSubmit({ name, description, instructions, materials, imageUrl: imageUrl || undefined });
     resetForm();
   };
 
@@ -118,6 +138,7 @@ export function RecipeFormDialog({
     setDescription("");
     setInstructions("");
     setMaterials([]);
+    setImageUrl("");
     resetMaterialForm();
   };
 
@@ -238,6 +259,68 @@ export function RecipeFormDialog({
                 rows={6}
                 required
                 data-testid="input-recipe-instructions"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="recipeImage">Recipe Image (Optional)</Label>
+              {imageUrl ? (
+                <div className="space-y-2">
+                  <div className="relative w-full h-48 border rounded-md overflow-hidden">
+                    <img
+                      src={imageUrl}
+                      alt="Recipe preview"
+                      className="w-full h-full object-cover"
+                      data-testid="img-recipe-preview"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => document.getElementById('recipeImage')?.click()}
+                      data-testid="button-change-recipe-image"
+                    >
+                      <Upload className="h-4 w-4 mr-2" />
+                      Change Image
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleRemoveImage}
+                      data-testid="button-remove-recipe-image"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="border-2 border-dashed rounded-md p-6 text-center">
+                  <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Click to upload a recipe image
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => document.getElementById('recipeImage')?.click()}
+                    data-testid="button-upload-recipe-image"
+                  >
+                    Choose File
+                  </Button>
+                </div>
+              )}
+              <Input
+                id="recipeImage"
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+                data-testid="input-recipe-image"
               />
             </div>
 
