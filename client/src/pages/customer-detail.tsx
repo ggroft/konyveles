@@ -179,6 +179,7 @@ export default function CustomerDetailPage() {
                       <TableHead>Payment Status</TableHead>
                       <TableHead>Payment Type</TableHead>
                       <TableHead>Discount</TableHead>
+                      <TableHead>Referrer</TableHead>
                       <TableHead>Bill Number</TableHead>
                       <TableHead className="text-right">Total</TableHead>
                     </TableRow>
@@ -212,11 +213,14 @@ export default function CustomerDetailPage() {
                         <TableCell data-testid={`text-discount-${order.id}`}>
                           {order.discount}%
                         </TableCell>
+                        <TableCell data-testid={`text-referrer-${order.id}`}>
+                          <Badge variant="outline">{order.referrer}</Badge>
+                        </TableCell>
                         <TableCell data-testid={`text-bill-number-${order.id}`}>
                           {order.billNumber}
                         </TableCell>
                         <TableCell className="text-right font-medium" data-testid={`text-total-${order.id}`}>
-                          ${order.totalAmount?.toFixed(2) || "0.00"}
+                          ${order.totalAmount.toFixed(2)}
                         </TableCell>
                       </TableRow>
                     ))}
