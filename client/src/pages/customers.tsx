@@ -6,50 +6,14 @@ import { CustomerTable } from "@/components/customer-table";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
 import { SearchBar } from "@/components/search-bar";
 import { EmptyState } from "@/components/empty-state";
-
-//todo: remove mock functionality
-const mockCustomers = [
-  {
-    id: "1",
-    name: "Sarah Johnson",
-    country: "USA",
-    county: "California",
-    city: "San Francisco",
-    postalAddress: "123 Market Street, Apt 4B",
-    phoneNumber: "+1 415 555 0123",
-    email: "sarah.j@email.com",
-    referrer: "facebook",
-  },
-  {
-    id: "2",
-    name: "Emily Chen",
-    country: "Canada",
-    county: "Ontario",
-    city: "Toronto",
-    postalAddress: "456 Queen Street West",
-    phoneNumber: "+1 416 555 0456",
-    email: "emily.chen@email.com",
-    referrer: "site",
-  },
-  {
-    id: "3",
-    name: "Maria Garcia",
-    country: "USA",
-    county: "Texas",
-    city: "Austin",
-    postalAddress: "789 Congress Avenue, Suite 200",
-    phoneNumber: "+1 512 555 0789",
-    email: "maria.g@email.com",
-    referrer: "referral",
-  },
-];
+import { useCustomers } from "@/contexts/customer-context";
 
 export default function CustomersPage() {
   const [, setLocation] = useLocation();
-  const [customers, setCustomers] = useState(mockCustomers);
+  const { customers, addCustomer, updateCustomer, deleteCustomer } = useCustomers();
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingCustomer, setEditingCustomer] = useState<typeof mockCustomers[0] | null>(null);
+  const [editingCustomer, setEditingCustomer] = useState<typeof customers[0] | null>(null);
 
   const filteredCustomers = customers.filter(
     (customer) =>
@@ -69,13 +33,9 @@ export default function CustomersPage() {
     email: string;
     referrer: string;
   }) => {
-    const newCustomer = {
-      id: Date.now().toString(),
-      ...data,
-    };
-    setCustomers([...customers, newCustomer]);
+    addCustomer(data);
     setIsFormOpen(false);
-    console.log("Customer added:", newCustomer);
+    console.log("Customer added:", data);
   };
 
   const handleEditCustomer = (id: string) => {
@@ -97,11 +57,7 @@ export default function CustomersPage() {
     referrer: string;
   }) => {
     if (editingCustomer) {
-      setCustomers(
-        customers.map((c) =>
-          c.id === editingCustomer.id ? { ...c, ...data } : c
-        )
-      );
+      updateCustomer(editingCustomer.id, data);
       setEditingCustomer(null);
       setIsFormOpen(false);
       console.log("Customer updated:", data);
@@ -110,7 +66,7 @@ export default function CustomersPage() {
 
   const handleDeleteCustomer = (id: string) => {
     if (confirm("Are you sure you want to delete this customer?")) {
-      setCustomers(customers.filter((c) => c.id !== id));
+      deleteCustomer(id);
       console.log("Customer deleted:", id);
     }
   };

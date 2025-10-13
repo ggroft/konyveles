@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SettingsProvider } from "@/contexts/settings-context";
+import { CustomerProvider } from "@/contexts/customer-context";
 import { Header } from "@/components/header";
 import RecipesPage from "@/pages/recipes";
 import MaterialsPage from "@/pages/materials";
@@ -33,15 +34,17 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light">
         <SettingsProvider>
-          <TooltipProvider>
-            <div className="min-h-screen flex flex-col">
-              <Header />
-              <main className="flex-1">
-                <Router />
-              </main>
-            </div>
-            <Toaster />
-          </TooltipProvider>
+          <CustomerProvider>
+            <TooltipProvider>
+              <div className="min-h-screen flex flex-col">
+                <Header />
+                <main className="flex-1">
+                  <Router />
+                </main>
+              </div>
+              <Toaster />
+            </TooltipProvider>
+          </CustomerProvider>
         </SettingsProvider>
       </ThemeProvider>
     </QueryClientProvider>

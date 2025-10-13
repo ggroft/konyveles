@@ -12,96 +12,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Order } from "@shared/schema";
-
-//todo: remove mock functionality
-const mockCustomers = [
-  {
-    id: "1",
-    name: "Sarah Johnson",
-    country: "USA",
-    county: "California",
-    city: "San Francisco",
-    postalAddress: "123 Market Street, Apt 4B",
-    phoneNumber: "+1 415 555 0123",
-    email: "sarah.j@email.com",
-    referrer: "facebook",
-  },
-  {
-    id: "2",
-    name: "Emily Chen",
-    country: "Canada",
-    county: "Ontario",
-    city: "Toronto",
-    postalAddress: "456 Queen Street West",
-    phoneNumber: "+1 416 555 0456",
-    email: "emily.chen@email.com",
-    referrer: "site",
-  },
-  {
-    id: "3",
-    name: "Maria Garcia",
-    country: "USA",
-    county: "Texas",
-    city: "Austin",
-    postalAddress: "789 Congress Avenue, Suite 200",
-    phoneNumber: "+1 512 555 0789",
-    email: "maria.g@email.com",
-    referrer: "referral",
-  },
-];
-
-//todo: remove mock functionality
-const mockOrders: Order[] = [
-  {
-    id: "1",
-    customerId: "1",
-    orderNumber: "ORD-2024-001",
-    orderDate: "2024-01-15",
-    orderDeadline: "2024-02-15",
-    shipmentDate: "2024-02-10",
-    shipmentType: "courier",
-    paymentStatus: "paid",
-    discount: 10,
-    paymentType: "card",
-    billNumber: "BILL-001",
-    totalAmount: 450,
-  },
-  {
-    id: "2",
-    customerId: "1",
-    orderNumber: "ORD-2024-015",
-    orderDate: "2024-03-10",
-    orderDeadline: "2024-04-10",
-    shipmentType: "postal",
-    paymentStatus: "pending",
-    discount: 0,
-    paymentType: "bank_transfer",
-    billNumber: "BILL-015",
-    totalAmount: 320,
-  },
-  {
-    id: "3",
-    customerId: "2",
-    orderNumber: "ORD-2024-022",
-    orderDate: "2024-02-20",
-    orderDeadline: "2024-03-20",
-    shipmentDate: "2024-03-18",
-    shipmentType: "pickup",
-    paymentStatus: "paid",
-    discount: 15,
-    paymentType: "cash",
-    billNumber: "BILL-022",
-    totalAmount: 580,
-  },
-];
+import { useCustomers } from "@/contexts/customer-context";
 
 export default function CustomerDetailPage() {
   const [, params] = useRoute("/customers/:id");
   const [, setLocation] = useLocation();
+  const { getCustomerById, getOrdersByCustomerId } = useCustomers();
   const customerId = params?.id;
 
-  const customer = mockCustomers.find((c) => c.id === customerId);
-  const customerOrders = mockOrders.filter((o) => o.customerId === customerId);
+  const customer = customerId ? getCustomerById(customerId) : undefined;
+  const customerOrders = customerId ? getOrdersByCustomerId(customerId) : [];
 
   if (!customer) {
     return (
