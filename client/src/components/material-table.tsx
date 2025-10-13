@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Edit, Trash2 } from "lucide-react";
+import { useSettings } from "@/contexts/settings-context";
 
 interface Material {
   id: string;
@@ -28,6 +29,8 @@ interface MaterialTableProps {
 }
 
 export function MaterialTable({ materials, onEdit, onDelete }: MaterialTableProps) {
+  const { currencySymbol } = useSettings();
+  
   if (materials.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground" data-testid="text-no-materials">
@@ -96,10 +99,10 @@ export function MaterialTable({ materials, onEdit, onDelete }: MaterialTableProp
                 {material.quantity} {getUnitLabel(material.unitOfMeasure)}
               </TableCell>
               <TableCell data-testid={`text-material-unit-price-${material.id}`}>
-                ${material.unitPrice.toFixed(2)}
+                {currencySymbol}{material.unitPrice.toFixed(2)}
               </TableCell>
               <TableCell data-testid={`text-material-total-price-${material.id}`}>
-                ${calculateTotalPrice(material)}
+                {currencySymbol}{calculateTotalPrice(material)}
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex items-center justify-end gap-1">

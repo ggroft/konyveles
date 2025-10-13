@@ -49,7 +49,7 @@ export function MaterialFormDialog({
   initialData,
   onSubmit,
 }: MaterialFormDialogProps) {
-  const { materialTypes } = useSettings();
+  const { materialTypes, currencySymbol } = useSettings();
   
   const [name, setName] = useState(initialData?.name || "");
   const [type, setType] = useState(initialData?.type || "");
@@ -204,7 +204,7 @@ export function MaterialFormDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="unitPrice">Unit Price ($)</Label>
+                <Label htmlFor="unitPrice">Unit Price ({currencySymbol})</Label>
                 <Input
                   id="unitPrice"
                   type="number"
