@@ -67,6 +67,7 @@ export function OrderFormDialog({
   const [paymentType, setPaymentType] = useState<Order["paymentType"]>("cash");
   const [discount, setDiscount] = useState("0");
   const [billNumber, setBillNumber] = useState("");
+  const [referrer, setReferrer] = useState("");
   const [lineItems, setLineItems] = useState<OrderLine[]>([]);
 
   const [showLineItemForm, setShowLineItemForm] = useState(false);
@@ -88,6 +89,7 @@ export function OrderFormDialog({
         setPaymentType(initialData.paymentType);
         setDiscount(initialData.discount.toString());
         setBillNumber(initialData.billNumber);
+        setReferrer(initialData.referrer);
         setLineItems(initialData.lineItems);
       } else {
         setOrderNumber("");
@@ -99,12 +101,13 @@ export function OrderFormDialog({
         setPaymentType("cash");
         setDiscount("0");
         setBillNumber("");
+        setReferrer(customerReferrer);
         setLineItems([]);
       }
       setShowLineItemForm(false);
       setEditingLineItemIndex(null);
     }
-  }, [open, initialData]);
+  }, [open, initialData, customerReferrer]);
 
   const handleRecipeSelect = (recipeId: string) => {
     const recipe = recipes.find((r) => r.id === recipeId);
@@ -185,7 +188,7 @@ export function OrderFormDialog({
       paymentType,
       discount: parseFloat(discount),
       billNumber,
-      referrer: customerReferrer,
+      referrer,
       totalAmount: calculateTotal(),
       lineItems,
     });
@@ -324,6 +327,23 @@ export function OrderFormDialog({
                   required
                   data-testid="input-discount"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="referrer">Referrer</Label>
+                <Select value={referrer} onValueChange={setReferrer}>
+                  <SelectTrigger id="referrer" data-testid="select-order-referrer">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="site">Website</SelectItem>
+                    <SelectItem value="messenger">Messenger</SelectItem>
+                    <SelectItem value="facebook">Facebook</SelectItem>
+                    <SelectItem value="instagram">Instagram</SelectItem>
+                    <SelectItem value="referral">Referral</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 

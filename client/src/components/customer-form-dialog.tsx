@@ -203,23 +203,6 @@ export function CustomerFormDialog({
                 data-testid="input-customer-address"
               />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="referrer">Referrer</Label>
-              <Select value={referrer} onValueChange={setReferrer}>
-                <SelectTrigger id="referrer" data-testid="select-customer-referrer">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="site">Website</SelectItem>
-                  <SelectItem value="messenger">Messenger</SelectItem>
-                  <SelectItem value="facebook">Facebook</SelectItem>
-                  <SelectItem value="instagram">Instagram</SelectItem>
-                  <SelectItem value="referral">Referral</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} data-testid="button-cancel-customer">
