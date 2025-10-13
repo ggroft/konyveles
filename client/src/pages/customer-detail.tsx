@@ -12,10 +12,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { Order } from "@shared/schema";
+import type { Order, OrderLine } from "@shared/schema";
 import { useCustomers } from "@/contexts/customer-context";
 import { useSettings } from "@/contexts/settings-context";
 import { OrderFormDialog } from "@/components/order-form-dialog";
+
+// Extended Order type with line items
+type OrderWithLineItems = Order & {
+  lineItems: OrderLine[];
+};
 
 // Mock recipes for order products
 const mockRecipes = [
@@ -48,12 +53,12 @@ export default function CustomerDetailPage() {
   const { getCustomerById, getOrdersByCustomerId, addOrder, updateOrder, deleteOrder } = useCustomers();
   const { referrers } = useSettings();
   const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
-  const [editingOrder, setEditingOrder] = useState<Order | null>(null);
+  const [editingOrder, setEditingOrder] = useState<OrderWithLineItems | null>(null);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const customerId = params?.id;
 
   const customer = customerId ? getCustomerById(customerId) : undefined;
-  const customerOrders = customerId ? getOrdersByCustomerId(customerId) : [];
+  const customerOrders = customerId ? getOrdersByCustomerId(customerId) as OrderWithLineItems[] : [];
 
   if (!customer) {
     return (
@@ -130,9 +135,10 @@ export default function CustomerDetailPage() {
     }
   };
 
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString("en-US", {
+  const formatDate = (date?: string | Date | null) => {
+    if (!date) return "-";
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return dateObj.toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -150,7 +156,7 @@ export default function CustomerDetailPage() {
     console.log("Order added:", orderData);
   };
 
-  const handleEditOrder = (order: Order) => {
+  const handleEditOrder = (order: OrderWithLineItems) => {
     setEditingOrder(order);
     setIsOrderFormOpen(true);
   };
@@ -318,7 +324,7 @@ export default function CustomerDetailPage() {
                               {order.billNumber}
                             </TableCell>
                             <TableCell className="text-right font-medium" data-testid={`text-total-${order.id}`}>
-                              ${order.totalAmount.toFixed(2)}
+                              ${parseFloat(String(order.totalAmount)).toFixed(2)}
                             </TableCell>
                             <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                               <div className="flex items-center justify-end gap-1">
@@ -367,10 +373,10 @@ export default function CustomerDetailPage() {
                                                 {item.quantity}
                                               </TableCell>
                                               <TableCell className="text-right" data-testid={`text-unit-price-${item.id}`}>
-                                                ${item.unitPrice.toFixed(2)}
+                                                ${parseFloat(String(item.unitPrice)).toFixed(2)}
                                               </TableCell>
                                               <TableCell className="text-right font-medium" data-testid={`text-line-total-${item.id}`}>
-                                                ${item.lineTotal.toFixed(2)}
+                                                ${parseFloat(String(item.lineTotal)).toFixed(2)}
                                               </TableCell>
                                             </TableRow>
                                           ))}

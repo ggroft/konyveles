@@ -1,4 +1,9 @@
-import type { Order } from "@shared/schema";
+import type { Order, OrderLine } from "@shared/schema";
+
+// Extended Order type with line items for mock data
+type OrderWithLineItems = Order & {
+  lineItems: OrderLine[];
+};
 
 //todo: remove mock functionality
 export const mockCustomers = [
@@ -38,21 +43,23 @@ export const mockCustomers = [
 ];
 
 //todo: remove mock functionality
-export const mockOrders: Order[] = [
+export const mockOrders: OrderWithLineItems[] = [
   {
     id: "1",
     customerId: "1",
     orderNumber: "ORD-2024-001",
-    orderDate: "2024-01-15",
-    orderDeadline: "2024-02-15",
-    shipmentDate: "2024-02-10",
+    orderDate: new Date("2024-01-15"),
+    orderDeadline: new Date("2024-02-15"),
+    shipmentDate: new Date("2024-02-10"),
     shipmentType: "courier",
     paymentStatus: "paid",
-    discount: 10,
+    discount: "10.00",
     paymentType: "card",
     billNumber: "BILL-001",
     referrer: "facebook",
-    totalAmount: 450,
+    totalAmount: "450.00",
+    createdAt: new Date("2024-01-15"),
+    updatedAt: new Date("2024-01-15"),
     lineItems: [
       {
         id: "1-1",
@@ -60,8 +67,9 @@ export const mockOrders: Order[] = [
         recipeId: "1",
         recipeName: "Summer Dress",
         quantity: 2,
-        unitPrice: 250,
-        lineTotal: 500,
+        unitPrice: "250.00",
+        lineTotal: "500.00",
+        createdAt: new Date("2024-01-15"),
       },
     ],
   },
@@ -69,15 +77,18 @@ export const mockOrders: Order[] = [
     id: "2",
     customerId: "1",
     orderNumber: "ORD-2024-015",
-    orderDate: "2024-03-10",
-    orderDeadline: "2024-04-10",
+    orderDate: new Date("2024-03-10"),
+    orderDeadline: new Date("2024-04-10"),
+    shipmentDate: null,
     shipmentType: "postal",
     paymentStatus: "pending",
-    discount: 0,
+    discount: "0.00",
     paymentType: "bank_transfer",
     billNumber: "BILL-015",
     referrer: "facebook",
-    totalAmount: 320,
+    totalAmount: "320.00",
+    createdAt: new Date("2024-03-10"),
+    updatedAt: new Date("2024-03-10"),
     lineItems: [
       {
         id: "2-1",
@@ -85,8 +96,9 @@ export const mockOrders: Order[] = [
         recipeId: "2",
         recipeName: "Tote Bag",
         quantity: 4,
-        unitPrice: 80,
-        lineTotal: 320,
+        unitPrice: "80.00",
+        lineTotal: "320.00",
+        createdAt: new Date("2024-03-10"),
       },
     ],
   },
@@ -94,16 +106,18 @@ export const mockOrders: Order[] = [
     id: "3",
     customerId: "2",
     orderNumber: "ORD-2024-022",
-    orderDate: "2024-02-20",
-    orderDeadline: "2024-03-20",
-    shipmentDate: "2024-03-18",
+    orderDate: new Date("2024-02-20"),
+    orderDeadline: new Date("2024-03-20"),
+    shipmentDate: new Date("2024-03-18"),
     shipmentType: "pickup",
     paymentStatus: "paid",
-    discount: 15,
+    discount: "15.00",
     paymentType: "cash",
     billNumber: "BILL-022",
     referrer: "site",
-    totalAmount: 580,
+    totalAmount: "580.00",
+    createdAt: new Date("2024-02-20"),
+    updatedAt: new Date("2024-02-20"),
     lineItems: [
       {
         id: "3-1",
@@ -111,8 +125,9 @@ export const mockOrders: Order[] = [
         recipeId: "1",
         recipeName: "Summer Dress",
         quantity: 1,
-        unitPrice: 250,
-        lineTotal: 250,
+        unitPrice: "250.00",
+        lineTotal: "250.00",
+        createdAt: new Date("2024-02-20"),
       },
       {
         id: "3-2",
@@ -120,8 +135,9 @@ export const mockOrders: Order[] = [
         recipeId: "3",
         recipeName: "Cushion Cover",
         quantity: 3,
-        unitPrice: 110,
-        lineTotal: 330,
+        unitPrice: "110.00",
+        lineTotal: "330.00",
+        createdAt: new Date("2024-02-20"),
       },
     ],
   },
