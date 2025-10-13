@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { useRoute, useLocation } from "wouter";
-import { ArrowLeft, Plus, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +47,7 @@ export default function CustomerDetailPage() {
   const { getCustomerById, getOrdersByCustomerId, addOrder, updateOrder, deleteOrder } = useCustomers();
   const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const customerId = params?.id;
 
   const customer = customerId ? getCustomerById(customerId) : undefined;
@@ -238,6 +239,7 @@ export default function CustomerDetailPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead className="w-8"></TableHead>
                       <TableHead>Order Number</TableHead>
                       <TableHead>Order Date</TableHead>
                       <TableHead>Deadline</TableHead>
@@ -253,65 +255,131 @@ export default function CustomerDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {customerOrders.map((order) => (
-                      <TableRow key={order.id} data-testid={`row-order-${order.id}`}>
-                        <TableCell className="font-medium" data-testid={`text-order-number-${order.id}`}>
-                          {order.orderNumber}
-                        </TableCell>
-                        <TableCell data-testid={`text-order-date-${order.id}`}>
-                          {formatDate(order.orderDate)}
-                        </TableCell>
-                        <TableCell data-testid={`text-order-deadline-${order.id}`}>
-                          {formatDate(order.orderDeadline)}
-                        </TableCell>
-                        <TableCell data-testid={`text-shipment-date-${order.id}`}>
-                          {formatDate(order.shipmentDate)}
-                        </TableCell>
-                        <TableCell data-testid={`text-shipment-type-${order.id}`}>
-                          {getShipmentTypeLabel(order.shipmentType)}
-                        </TableCell>
-                        <TableCell data-testid={`badge-payment-status-${order.id}`}>
-                          <Badge variant={getPaymentStatusVariant(order.paymentStatus) as any}>
-                            {getPaymentStatusLabel(order.paymentStatus)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell data-testid={`text-payment-type-${order.id}`}>
-                          {getPaymentTypeLabel(order.paymentType)}
-                        </TableCell>
-                        <TableCell data-testid={`text-discount-${order.id}`}>
-                          {order.discount}%
-                        </TableCell>
-                        <TableCell data-testid={`text-referrer-${order.id}`}>
-                          <Badge variant="outline">{order.referrer}</Badge>
-                        </TableCell>
-                        <TableCell data-testid={`text-bill-number-${order.id}`}>
-                          {order.billNumber}
-                        </TableCell>
-                        <TableCell className="text-right font-medium" data-testid={`text-total-${order.id}`}>
-                          ${order.totalAmount.toFixed(2)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleEditOrder(order)}
-                              data-testid={`button-edit-order-${order.id}`}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleDeleteOrder(order.id)}
-                              data-testid={`button-delete-order-${order.id}`}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {customerOrders.map((order) => {
+                      const isExpanded = expandedOrderId === order.id;
+                      return (
+                        <Fragment key={order.id}>
+                          <TableRow 
+                            data-testid={`row-order-${order.id}`}
+                            className="hover-elevate cursor-pointer"
+                            onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
+                          >
+                            <TableCell>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 w-6 p-0"
+                                data-testid={`button-expand-order-${order.id}`}
+                              >
+                                {isExpanded ? (
+                                  <ChevronDown className="h-4 w-4" />
+                                ) : (
+                                  <ChevronRight className="h-4 w-4" />
+                                )}
+                              </Button>
+                            </TableCell>
+                            <TableCell className="font-medium" data-testid={`text-order-number-${order.id}`}>
+                              {order.orderNumber}
+                            </TableCell>
+                            <TableCell data-testid={`text-order-date-${order.id}`}>
+                              {formatDate(order.orderDate)}
+                            </TableCell>
+                            <TableCell data-testid={`text-order-deadline-${order.id}`}>
+                              {formatDate(order.orderDeadline)}
+                            </TableCell>
+                            <TableCell data-testid={`text-shipment-date-${order.id}`}>
+                              {formatDate(order.shipmentDate)}
+                            </TableCell>
+                            <TableCell data-testid={`text-shipment-type-${order.id}`}>
+                              {getShipmentTypeLabel(order.shipmentType)}
+                            </TableCell>
+                            <TableCell data-testid={`badge-payment-status-${order.id}`}>
+                              <Badge variant={getPaymentStatusVariant(order.paymentStatus) as any}>
+                                {getPaymentStatusLabel(order.paymentStatus)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell data-testid={`text-payment-type-${order.id}`}>
+                              {getPaymentTypeLabel(order.paymentType)}
+                            </TableCell>
+                            <TableCell data-testid={`text-discount-${order.id}`}>
+                              {order.discount}%
+                            </TableCell>
+                            <TableCell data-testid={`text-referrer-${order.id}`}>
+                              <Badge variant="outline">{order.referrer}</Badge>
+                            </TableCell>
+                            <TableCell data-testid={`text-bill-number-${order.id}`}>
+                              {order.billNumber}
+                            </TableCell>
+                            <TableCell className="text-right font-medium" data-testid={`text-total-${order.id}`}>
+                              ${order.totalAmount.toFixed(2)}
+                            </TableCell>
+                            <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                              <div className="flex items-center justify-end gap-1">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleEditOrder(order)}
+                                  data-testid={`button-edit-order-${order.id}`}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleDeleteOrder(order.id)}
+                                  data-testid={`button-delete-order-${order.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                          {isExpanded && (
+                            <TableRow key={`${order.id}-details`} data-testid={`row-order-details-${order.id}`}>
+                              <TableCell colSpan={13} className="bg-muted/30 p-0">
+                                <div className="p-4">
+                                  <h4 className="font-semibold mb-3">Order Products</h4>
+                                  {order.lineItems.length > 0 ? (
+                                    <div className="border rounded-md bg-background">
+                                      <Table>
+                                        <TableHeader>
+                                          <TableRow>
+                                            <TableHead>Product</TableHead>
+                                            <TableHead className="text-right">Quantity</TableHead>
+                                            <TableHead className="text-right">Unit Price</TableHead>
+                                            <TableHead className="text-right">Line Total</TableHead>
+                                          </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                          {order.lineItems.map((item) => (
+                                            <TableRow key={item.id} data-testid={`row-line-item-${item.id}`}>
+                                              <TableCell className="font-medium" data-testid={`text-product-name-${item.id}`}>
+                                                {item.recipeName}
+                                              </TableCell>
+                                              <TableCell className="text-right" data-testid={`text-quantity-${item.id}`}>
+                                                {item.quantity}
+                                              </TableCell>
+                                              <TableCell className="text-right" data-testid={`text-unit-price-${item.id}`}>
+                                                ${item.unitPrice.toFixed(2)}
+                                              </TableCell>
+                                              <TableCell className="text-right font-medium" data-testid={`text-line-total-${item.id}`}>
+                                                ${item.lineTotal.toFixed(2)}
+                                              </TableCell>
+                                            </TableRow>
+                                          ))}
+                                        </TableBody>
+                                      </Table>
+                                    </div>
+                                  ) : (
+                                    <p className="text-muted-foreground text-sm">No products in this order.</p>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </Fragment>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>
