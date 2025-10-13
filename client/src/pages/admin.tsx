@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings, DollarSign, Ruler, Tag, Plus, Edit, Trash2 } from "lucide-react";
+import { Settings, DollarSign, Ruler, Tag, Plus, Edit, Trash2, Image } from "lucide-react";
 import { useSettings, type UnitOfMeasure, type MaterialType } from "@/contexts/settings-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +22,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function AdminPage() {
   const {
@@ -29,7 +36,9 @@ export default function AdminPage() {
     currencySymbol,
     unitsOfMeasure,
     materialTypes,
+    recipeImageSize,
     updateCurrency,
+    updateRecipeImageSize,
     addUnitOfMeasure,
     updateUnitOfMeasure,
     deleteUnitOfMeasure,
@@ -154,6 +163,31 @@ export default function AdminPage() {
                 <span className="text-xl font-semibold" data-testid="text-currency-symbol">{currencySymbol}</span>
               </div>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Image className="h-5 w-5 text-muted-foreground" />
+            <CardTitle>Recipe Image Settings</CardTitle>
+          </div>
+          <CardDescription>Configure how recipe images appear on cards</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            <Label htmlFor="image-size">Image Size on Recipe Cards</Label>
+            <Select value={recipeImageSize} onValueChange={updateRecipeImageSize}>
+              <SelectTrigger id="image-size" className="w-[200px]" data-testid="select-recipe-image-size">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="small">Small</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="large">Large</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>

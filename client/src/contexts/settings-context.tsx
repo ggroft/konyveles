@@ -16,7 +16,9 @@ interface SettingsContextType {
   currencySymbol: string;
   unitsOfMeasure: UnitOfMeasure[];
   materialTypes: MaterialType[];
+  recipeImageSize: "small" | "medium" | "large";
   updateCurrency: (currency: string, symbol: string) => void;
+  updateRecipeImageSize: (size: "small" | "medium" | "large") => void;
   addUnitOfMeasure: (unit: Omit<UnitOfMeasure, "id">) => void;
   updateUnitOfMeasure: (id: string, unit: Omit<UnitOfMeasure, "id">) => void;
   deleteUnitOfMeasure: (id: string) => void;
@@ -48,10 +50,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [currencySymbol, setCurrencySymbol] = useState("$");
   const [unitsOfMeasure, setUnitsOfMeasure] = useState<UnitOfMeasure[]>(initialUnitsOfMeasure);
   const [materialTypes, setMaterialTypes] = useState<MaterialType[]>(initialMaterialTypes);
+  const [recipeImageSize, setRecipeImageSize] = useState<"small" | "medium" | "large">("medium");
 
   const updateCurrency = (newCurrency: string, symbol: string) => {
     setCurrency(newCurrency);
     setCurrencySymbol(symbol);
+  };
+
+  const updateRecipeImageSize = (size: "small" | "medium" | "large") => {
+    setRecipeImageSize(size);
   };
 
   const addUnitOfMeasure = (unit: Omit<UnitOfMeasure, "id">) => {
@@ -97,7 +104,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         currencySymbol,
         unitsOfMeasure,
         materialTypes,
+        recipeImageSize,
         updateCurrency,
+        updateRecipeImageSize,
         addUnitOfMeasure,
         updateUnitOfMeasure,
         deleteUnitOfMeasure,
