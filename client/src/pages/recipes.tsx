@@ -7,37 +7,66 @@ import { RecipeFormDialog } from "@/components/recipe-form-dialog";
 import { SearchBar } from "@/components/search-bar";
 import { EmptyState } from "@/components/empty-state";
 
+interface RecipeMaterial {
+  materialName: string;
+  quantity: number;
+  unitOfMeasure: string;
+}
+
+interface Recipe {
+  id: string;
+  name: string;
+  description: string;
+  instructions: string;
+  materials: RecipeMaterial[];
+}
+
 //todo: remove mock functionality
-const mockRecipes = [
+const mockRecipes: Recipe[] = [
   {
     id: "1",
     name: "Summer Dress",
     description: "A beautiful floral summer dress perfect for warm days. Features a flowing skirt and adjustable straps.",
     instructions: "1. Cut fabric according to pattern\n2. Sew bodice pieces together\n3. Attach skirt to bodice\n4. Add straps and hem",
-    materialCount: 5,
+    materials: [
+      { materialName: "Floral Cotton Fabric", quantity: 3, unitOfMeasure: "yard" },
+      { materialName: "Polyester Thread", quantity: 2, unitOfMeasure: "piece" },
+      { materialName: "Elastic", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Buttons", quantity: 6, unitOfMeasure: "piece" },
+      { materialName: "Hook and Eye Closures", quantity: 2, unitOfMeasure: "piece" },
+    ],
   },
   {
     id: "2",
     name: "Tote Bag",
     description: "Sturdy canvas tote bag with inner pockets. Great for shopping or everyday use.",
     instructions: "1. Cut canvas pieces\n2. Sew side seams\n3. Add handles\n4. Reinforce stress points",
-    materialCount: 3,
+    materials: [
+      { materialName: "Canvas Fabric", quantity: 1.5, unitOfMeasure: "yard" },
+      { materialName: "Cotton Thread", quantity: 1, unitOfMeasure: "piece" },
+      { materialName: "Interfacing", quantity: 0.5, unitOfMeasure: "yard" },
+    ],
   },
   {
     id: "3",
     name: "Quilted Pillowcase",
     description: "Decorative pillowcase with quilted pattern. Adds a cozy touch to any bedroom.",
     instructions: "1. Create quilt pattern\n2. Layer batting\n3. Quilt layers together\n4. Add zipper closure",
-    materialCount: 4,
+    materials: [
+      { materialName: "Cotton Print Fabric", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Solid Backing Fabric", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Batting", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Invisible Zipper", quantity: 1, unitOfMeasure: "piece" },
+    ],
   },
 ];
 
 export default function RecipesPage() {
   const [, setLocation] = useLocation();
-  const [recipes, setRecipes] = useState(mockRecipes);
+  const [recipes, setRecipes] = useState<Recipe[]>(mockRecipes);
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingRecipe, setEditingRecipe] = useState<typeof mockRecipes[0] | null>(null);
+  const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
 
   const filteredRecipes = recipes.filter(
     (recipe) =>
@@ -45,11 +74,15 @@ export default function RecipesPage() {
       recipe.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleAddRecipe = (data: { name: string; description: string; instructions: string }) => {
-    const newRecipe = {
+  const handleAddRecipe = (data: {
+    name: string;
+    description: string;
+    instructions: string;
+    materials: RecipeMaterial[];
+  }) => {
+    const newRecipe: Recipe = {
       id: Date.now().toString(),
       ...data,
-      materialCount: 0,
     };
     setRecipes([...recipes, newRecipe]);
     setIsFormOpen(false);
@@ -64,11 +97,20 @@ export default function RecipesPage() {
     }
   };
 
-  const handleUpdateRecipe = (data: { name: string; description: string; instructions: string }) => {
+  const handleUpdateRecipe = (data: {
+    name: string;
+    description: string;
+    instructions: string;
+    materials: RecipeMaterial[];
+  }) => {
     if (editingRecipe) {
+      const updatedRecipe: Recipe = {
+        ...editingRecipe,
+        ...data,
+      };
       setRecipes(
         recipes.map((r) =>
-          r.id === editingRecipe.id ? { ...r, ...data } : r
+          r.id === editingRecipe.id ? updatedRecipe : r
         )
       );
       setEditingRecipe(null);
@@ -129,7 +171,10 @@ export default function RecipesPage() {
             {filteredRecipes.map((recipe) => (
               <RecipeCard
                 key={recipe.id}
-                {...recipe}
+                id={recipe.id}
+                name={recipe.name}
+                description={recipe.description}
+                materialCount={recipe.materials.length}
                 onEdit={handleEditRecipe}
                 onDelete={handleDeleteRecipe}
                 onView={handleViewRecipe}

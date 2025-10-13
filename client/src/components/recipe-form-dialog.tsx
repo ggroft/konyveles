@@ -11,6 +11,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Plus, Trash2, Edit } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+interface RecipeMaterial {
+  materialName: string;
+  quantity: number;
+  unitOfMeasure: string;
+}
 
 interface RecipeFormDialogProps {
   open: boolean;
@@ -20,11 +36,13 @@ interface RecipeFormDialogProps {
     name: string;
     description: string;
     instructions: string;
+    materials: RecipeMaterial[];
   };
   onSubmit: (data: {
     name: string;
     description: string;
     instructions: string;
+    materials: RecipeMaterial[];
   }) => void;
 }
 
@@ -37,18 +55,93 @@ export function RecipeFormDialog({
   const [name, setName] = useState(initialData?.name || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [instructions, setInstructions] = useState(initialData?.instructions || "");
+  const [materials, setMaterials] = useState<RecipeMaterial[]>(initialData?.materials || []);
+  
+  // Material form state
+  const [showMaterialForm, setShowMaterialForm] = useState(false);
+  const [editingMaterialIndex, setEditingMaterialIndex] = useState<number | null>(null);
+  const [materialName, setMaterialName] = useState("");
+  const [materialQuantity, setMaterialQuantity] = useState("");
+  const [materialUnit, setMaterialUnit] = useState("meter");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ name, description, instructions });
+    onSubmit({ name, description, instructions, materials });
+    resetForm();
+  };
+
+  const resetForm = () => {
     setName("");
     setDescription("");
     setInstructions("");
+    setMaterials([]);
+    resetMaterialForm();
+  };
+
+  const resetMaterialForm = () => {
+    setMaterialName("");
+    setMaterialQuantity("");
+    setMaterialUnit("meter");
+    setShowMaterialForm(false);
+    setEditingMaterialIndex(null);
+  };
+
+  const handleAddMaterial = () => {
+    if (materialName && materialQuantity) {
+      const newMaterial: RecipeMaterial = {
+        materialName,
+        quantity: parseFloat(materialQuantity),
+        unitOfMeasure: materialUnit,
+      };
+      
+      if (editingMaterialIndex !== null) {
+        const updatedMaterials = [...materials];
+        updatedMaterials[editingMaterialIndex] = newMaterial;
+        setMaterials(updatedMaterials);
+      } else {
+        setMaterials([...materials, newMaterial]);
+      }
+      
+      resetMaterialForm();
+    }
+  };
+
+  const handleEditMaterial = (index: number) => {
+    const material = materials[index];
+    setMaterialName(material.materialName);
+    setMaterialQuantity(material.quantity.toString());
+    setMaterialUnit(material.unitOfMeasure);
+    setEditingMaterialIndex(index);
+    setShowMaterialForm(true);
+  };
+
+  const handleDeleteMaterial = (index: number) => {
+    setMaterials(materials.filter((_, i) => i !== index));
+  };
+
+  const getUnitLabel = (unit: string) => {
+    switch (unit) {
+      case "meter":
+        return "m";
+      case "square_meter":
+        return "m²";
+      case "piece":
+        return "pcs";
+      case "yard":
+        return "yd";
+      case "inch":
+        return "in";
+      default:
+        return unit;
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-recipe-form">
+    <Dialog open={open} onOpenChange={(open) => {
+      onOpenChange(open);
+      if (!open) resetForm();
+    }}>
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="dialog-recipe-form">
         <DialogHeader>
           <DialogTitle>{initialData ? "Edit Recipe" : "Add New Recipe"}</DialogTitle>
           <DialogDescription>
@@ -89,10 +182,144 @@ export function RecipeFormDialog({
                 placeholder="Step-by-step instructions..."
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
-                rows={8}
+                rows={6}
                 required
                 data-testid="input-recipe-instructions"
               />
+            </div>
+
+            <Separator />
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold">Required Materials</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Add materials needed for this recipe
+                  </p>
+                </div>
+                {!showMaterialForm && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowMaterialForm(true)}
+                    data-testid="button-add-material-to-recipe"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Material
+                  </Button>
+                )}
+              </div>
+
+              {showMaterialForm && (
+                <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
+                  <div className="space-y-2">
+                    <Label htmlFor="materialName">Material Name</Label>
+                    <Input
+                      id="materialName"
+                      placeholder="e.g., Cotton Fabric"
+                      value={materialName}
+                      onChange={(e) => setMaterialName(e.target.value)}
+                      data-testid="input-material-name-recipe"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="materialQuantity">Quantity</Label>
+                      <Input
+                        id="materialQuantity"
+                        type="number"
+                        step="0.1"
+                        placeholder="e.g., 2.5"
+                        value={materialQuantity}
+                        onChange={(e) => setMaterialQuantity(e.target.value)}
+                        data-testid="input-material-quantity-recipe"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="materialUnit">Unit of Measure</Label>
+                      <Select value={materialUnit} onValueChange={setMaterialUnit}>
+                        <SelectTrigger id="materialUnit" data-testid="select-material-unit-recipe">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="meter">Meter</SelectItem>
+                          <SelectItem value="square_meter">Square Meter</SelectItem>
+                          <SelectItem value="yard">Yard</SelectItem>
+                          <SelectItem value="inch">Inch</SelectItem>
+                          <SelectItem value="piece">Piece</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleAddMaterial}
+                      disabled={!materialName || !materialQuantity}
+                      data-testid="button-save-material-recipe"
+                    >
+                      {editingMaterialIndex !== null ? "Update" : "Add"} Material
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={resetMaterialForm}
+                      data-testid="button-cancel-material-recipe"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {materials.length > 0 && (
+                <div className="space-y-2">
+                  {materials.map((material, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-3 border rounded-lg hover-elevate"
+                      data-testid={`material-item-recipe-${index}`}
+                    >
+                      <div className="flex-1">
+                        <p className="font-medium">{material.materialName}</p>
+                        <Badge variant="secondary" className="mt-1">
+                          {material.quantity} {getUnitLabel(material.unitOfMeasure)}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditMaterial(index)}
+                          data-testid={`button-edit-material-recipe-${index}`}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteMaterial(index)}
+                          data-testid={`button-delete-material-recipe-${index}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {materials.length === 0 && !showMaterialForm && (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No materials added yet. Click "Add Material" to get started.
+                </p>
+              )}
             </div>
           </div>
           <DialogFooter>

@@ -5,19 +5,31 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
+interface RecipeMaterial {
+  materialName: string;
+  quantity: number;
+  unitOfMeasure: string;
+}
+
 //todo: remove mock functionality
-const mockRecipes = {
+const mockRecipes: Record<string, {
+  id: string;
+  name: string;
+  description: string;
+  instructions: string;
+  materials: RecipeMaterial[];
+}> = {
   "1": {
     id: "1",
     name: "Summer Dress",
     description: "A beautiful floral summer dress perfect for warm days. Features a flowing skirt and adjustable straps.",
     instructions: "1. Cut fabric according to pattern pieces\n2. Sew bodice pieces together at side seams\n3. Attach the flowing skirt to the bodice\n4. Add adjustable straps and finish with hem\n5. Add any decorative elements or buttons",
     materials: [
-      { name: "Floral Cotton Fabric", quantity: "3 yards", color: "Pink Multi" },
-      { name: "Polyester Thread", quantity: "2 spools", color: "Pink" },
-      { name: "Elastic", quantity: "1 yard", color: "White" },
-      { name: "Buttons", quantity: "6 pieces", color: "Pearl" },
-      { name: "Hook and Eye Closures", quantity: "2 sets", color: "Silver" },
+      { materialName: "Floral Cotton Fabric", quantity: 3, unitOfMeasure: "yard" },
+      { materialName: "Polyester Thread", quantity: 2, unitOfMeasure: "piece" },
+      { materialName: "Elastic", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Buttons", quantity: 6, unitOfMeasure: "piece" },
+      { materialName: "Hook and Eye Closures", quantity: 2, unitOfMeasure: "piece" },
     ],
   },
   "2": {
@@ -26,9 +38,9 @@ const mockRecipes = {
     description: "Sturdy canvas tote bag with inner pockets. Great for shopping or everyday use.",
     instructions: "1. Cut canvas pieces for body and handles\n2. Sew side seams with reinforced stitching\n3. Create and attach sturdy handles\n4. Reinforce stress points at handle attachment\n5. Add inner pockets if desired",
     materials: [
-      { name: "Canvas Fabric", quantity: "1.5 yards", color: "Natural" },
-      { name: "Cotton Thread", quantity: "1 spool", color: "Beige" },
-      { name: "Interfacing", quantity: "0.5 yards", color: "White" },
+      { materialName: "Canvas Fabric", quantity: 1.5, unitOfMeasure: "yard" },
+      { materialName: "Cotton Thread", quantity: 1, unitOfMeasure: "piece" },
+      { materialName: "Interfacing", quantity: 0.5, unitOfMeasure: "yard" },
     ],
   },
   "3": {
@@ -37,10 +49,10 @@ const mockRecipes = {
     description: "Decorative pillowcase with quilted pattern. Adds a cozy touch to any bedroom.",
     instructions: "1. Create quilt pattern layout\n2. Layer batting between fabrics\n3. Quilt layers together with decorative stitching\n4. Add zipper closure on one side\n5. Finish edges with binding",
     materials: [
-      { name: "Cotton Print Fabric", quantity: "1 yard", color: "Blue Pattern" },
-      { name: "Solid Backing Fabric", quantity: "1 yard", color: "White" },
-      { name: "Batting", quantity: "1 yard", color: "White" },
-      { name: "Invisible Zipper", quantity: "1 piece", color: "Blue" },
+      { materialName: "Cotton Print Fabric", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Solid Backing Fabric", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Batting", quantity: 1, unitOfMeasure: "yard" },
+      { materialName: "Invisible Zipper", quantity: 1, unitOfMeasure: "piece" },
     ],
   },
 };
@@ -50,6 +62,23 @@ export default function RecipeDetailPage() {
   const [, setLocation] = useLocation();
   
   const recipe = params?.id ? mockRecipes[params.id as keyof typeof mockRecipes] : null;
+
+  const getUnitLabel = (unit: string) => {
+    switch (unit) {
+      case "meter":
+        return "m";
+      case "square_meter":
+        return "m²";
+      case "yard":
+        return "yd";
+      case "inch":
+        return "in";
+      case "piece":
+        return "pcs";
+      default:
+        return unit;
+    }
+  };
 
   if (!recipe) {
     return (
@@ -133,10 +162,11 @@ export default function RecipeDetailPage() {
                   {index > 0 && <Separator className="mb-3" />}
                   <div className="flex items-start justify-between gap-4" data-testid={`material-item-${index}`}>
                     <div className="flex-1">
-                      <p className="font-medium">{material.name}</p>
-                      <p className="text-sm text-muted-foreground">{material.color}</p>
+                      <p className="font-medium">{material.materialName}</p>
                     </div>
-                    <Badge variant="outline">{material.quantity}</Badge>
+                    <Badge variant="outline">
+                      {material.quantity} {getUnitLabel(material.unitOfMeasure)}
+                    </Badge>
                   </div>
                 </div>
               ))}
