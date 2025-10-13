@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Settings, DollarSign, Ruler, Tag, Plus, Edit, Trash2 } from "lucide-react";
-import { useSettings } from "@/contexts/settings-context";
+import { useSettings, type UnitOfMeasure, type MaterialType } from "@/contexts/settings-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

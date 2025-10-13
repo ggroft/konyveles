@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useSettings } from "@/contexts/settings-context";
 
 interface MaterialFormDialogProps {
   open: boolean;
@@ -48,6 +49,8 @@ export function MaterialFormDialog({
   initialData,
   onSubmit,
 }: MaterialFormDialogProps) {
+  const { materialTypes } = useSettings();
+  
   const [name, setName] = useState(initialData?.name || "");
   const [type, setType] = useState(initialData?.type || "");
   const [unitOfMeasure, setUnitOfMeasure] = useState(initialData?.unitOfMeasure || "meter");
@@ -127,14 +130,18 @@ export function MaterialFormDialog({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="type">Type</Label>
-                <Input
-                  id="type"
-                  placeholder="e.g., Fabric"
-                  value={type}
-                  onChange={(e) => setType(e.target.value)}
-                  required
-                  data-testid="input-material-type"
-                />
+                <Select value={type} onValueChange={setType} required>
+                  <SelectTrigger id="type" data-testid="select-material-type">
+                    <SelectValue placeholder="Select a type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {materialTypes.map((materialType) => (
+                      <SelectItem key={materialType.id} value={materialType.name}>
+                        {materialType.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="unitOfMeasure">Unit of Measure</Label>
