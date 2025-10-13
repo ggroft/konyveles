@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Settings, DollarSign, Ruler, Tag, Plus, Edit, Trash2, Image } from "lucide-react";
-import { useSettings, type UnitOfMeasure, type MaterialType } from "@/contexts/settings-context";
+import { Settings, DollarSign, Ruler, Tag, Plus, Edit, Trash2, Image, Users } from "lucide-react";
+import { useSettings, type UnitOfMeasure, type MaterialType, type Referrer } from "@/contexts/settings-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +36,7 @@ export default function AdminPage() {
     currencySymbol,
     unitsOfMeasure,
     materialTypes,
+    referrers,
     recipeImageSize,
     updateCurrency,
     updateRecipeImageSize,
@@ -45,6 +46,9 @@ export default function AdminPage() {
     addMaterialType,
     updateMaterialType,
     deleteMaterialType,
+    addReferrer,
+    updateReferrer,
+    deleteReferrer,
   } = useSettings();
 
   const [isCurrencyDialogOpen, setIsCurrencyDialogOpen] = useState(false);
@@ -58,6 +62,10 @@ export default function AdminPage() {
   const [isTypeDialogOpen, setIsTypeDialogOpen] = useState(false);
   const [editingType, setEditingType] = useState<{ id: string; name: string } | null>(null);
   const [typeForm, setTypeForm] = useState({ name: "" });
+
+  const [isReferrerDialogOpen, setIsReferrerDialogOpen] = useState(false);
+  const [editingReferrer, setEditingReferrer] = useState<{ id: string; name: string; value: string } | null>(null);
+  const [referrerForm, setReferrerForm] = useState({ name: "", value: "" });
 
   const handleCurrencyUpdate = () => {
     updateCurrency(tempCurrency, tempCurrencySymbol);
@@ -119,6 +127,35 @@ export default function AdminPage() {
   const handleDeleteType = (id: string) => {
     if (confirm("Are you sure you want to delete this material type?")) {
       deleteMaterialType(id);
+    }
+  };
+
+  const handleAddReferrer = () => {
+    setEditingReferrer(null);
+    setReferrerForm({ name: "", value: "" });
+    setIsReferrerDialogOpen(true);
+  };
+
+  const handleEditReferrer = (referrer: Referrer) => {
+    setEditingReferrer(referrer);
+    setReferrerForm({ name: referrer.name, value: referrer.value });
+    setIsReferrerDialogOpen(true);
+  };
+
+  const handleSaveReferrer = () => {
+    if (editingReferrer) {
+      updateReferrer(editingReferrer.id, referrerForm);
+    } else {
+      addReferrer(referrerForm);
+    }
+    setIsReferrerDialogOpen(false);
+    setEditingReferrer(null);
+    setReferrerForm({ name: "", value: "" });
+  };
+
+  const handleDeleteReferrer = (id: string) => {
+    if (confirm("Are you sure you want to delete this referrer?")) {
+      deleteReferrer(id);
     }
   };
 
@@ -306,6 +343,65 @@ export default function AdminPage() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-muted-foreground" />
+              <div>
+                <CardTitle>Referrer Sources</CardTitle>
+                <CardDescription>Manage customer referrer sources for orders</CardDescription>
+              </div>
+            </div>
+            <Button onClick={handleAddReferrer} data-testid="button-add-referrer">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Referrer
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Display Name</TableHead>
+                <TableHead>Value</TableHead>
+                <TableHead className="w-24">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {referrers.map((referrer) => (
+                <TableRow key={referrer.id} data-testid={`referrer-row-${referrer.id}`}>
+                  <TableCell className="font-medium">{referrer.name}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{referrer.value}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEditReferrer(referrer)}
+                        data-testid={`button-edit-referrer-${referrer.id}`}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDeleteReferrer(referrer.id)}
+                        data-testid={`button-delete-referrer-${referrer.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
       <Dialog open={isCurrencyDialogOpen} onOpenChange={setIsCurrencyDialogOpen}>
         <DialogContent data-testid="dialog-currency">
           <DialogHeader>
@@ -414,6 +510,47 @@ export default function AdminPage() {
             </Button>
             <Button onClick={handleSaveType} disabled={!typeForm.name} data-testid="button-save-type">
               {editingType ? "Update Type" : "Add Type"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isReferrerDialogOpen} onOpenChange={setIsReferrerDialogOpen}>
+        <DialogContent data-testid="dialog-referrer">
+          <DialogHeader>
+            <DialogTitle>{editingReferrer ? "Edit Referrer Source" : "Add Referrer Source"}</DialogTitle>
+            <DialogDescription>
+              {editingReferrer ? "Update the referrer source details" : "Create a new referrer source"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="referrer-name">Display Name</Label>
+              <Input
+                id="referrer-name"
+                value={referrerForm.name}
+                onChange={(e) => setReferrerForm({ ...referrerForm, name: e.target.value })}
+                placeholder="e.g., Website, Facebook, Instagram"
+                data-testid="input-referrer-name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="referrer-value">Value</Label>
+              <Input
+                id="referrer-value"
+                value={referrerForm.value}
+                onChange={(e) => setReferrerForm({ ...referrerForm, value: e.target.value })}
+                placeholder="e.g., site, facebook, instagram"
+                data-testid="input-referrer-value"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsReferrerDialogOpen(false)} data-testid="button-cancel-referrer">
+              Cancel
+            </Button>
+            <Button onClick={handleSaveReferrer} disabled={!referrerForm.name || !referrerForm.value} data-testid="button-save-referrer">
+              {editingReferrer ? "Update Referrer" : "Add Referrer"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -11,11 +11,18 @@ export interface MaterialType {
   name: string;
 }
 
+export interface Referrer {
+  id: string;
+  name: string;
+  value: string;
+}
+
 interface SettingsContextType {
   currency: string;
   currencySymbol: string;
   unitsOfMeasure: UnitOfMeasure[];
   materialTypes: MaterialType[];
+  referrers: Referrer[];
   recipeImageSize: "small" | "medium" | "large";
   updateCurrency: (currency: string, symbol: string) => void;
   updateRecipeImageSize: (size: "small" | "medium" | "large") => void;
@@ -25,6 +32,9 @@ interface SettingsContextType {
   addMaterialType: (type: Omit<MaterialType, "id">) => void;
   updateMaterialType: (id: string, type: Omit<MaterialType, "id">) => void;
   deleteMaterialType: (id: string) => void;
+  addReferrer: (referrer: Omit<Referrer, "id">) => void;
+  updateReferrer: (id: string, referrer: Omit<Referrer, "id">) => void;
+  deleteReferrer: (id: string) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -45,11 +55,21 @@ const initialMaterialTypes: MaterialType[] = [
   { id: "5", name: "Elastic" },
 ];
 
+const initialReferrers: Referrer[] = [
+  { id: "1", name: "Website", value: "site" },
+  { id: "2", name: "Messenger", value: "messenger" },
+  { id: "3", name: "Facebook", value: "facebook" },
+  { id: "4", name: "Instagram", value: "instagram" },
+  { id: "5", name: "Referral", value: "referral" },
+  { id: "6", name: "Other", value: "other" },
+];
+
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrency] = useState("USD");
   const [currencySymbol, setCurrencySymbol] = useState("$");
   const [unitsOfMeasure, setUnitsOfMeasure] = useState<UnitOfMeasure[]>(initialUnitsOfMeasure);
   const [materialTypes, setMaterialTypes] = useState<MaterialType[]>(initialMaterialTypes);
+  const [referrers, setReferrers] = useState<Referrer[]>(initialReferrers);
   const [recipeImageSize, setRecipeImageSize] = useState<"small" | "medium" | "large">("medium");
 
   const updateCurrency = (newCurrency: string, symbol: string) => {
@@ -97,6 +117,24 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setMaterialTypes(materialTypes.filter((t) => t.id !== id));
   };
 
+  const addReferrer = (referrer: Omit<Referrer, "id">) => {
+    const newReferrer = {
+      id: Date.now().toString(),
+      ...referrer,
+    };
+    setReferrers([...referrers, newReferrer]);
+  };
+
+  const updateReferrer = (id: string, referrer: Omit<Referrer, "id">) => {
+    setReferrers(
+      referrers.map((r) => (r.id === id ? { id, ...referrer } : r))
+    );
+  };
+
+  const deleteReferrer = (id: string) => {
+    setReferrers(referrers.filter((r) => r.id !== id));
+  };
+
   return (
     <SettingsContext.Provider
       value={{
@@ -104,6 +142,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         currencySymbol,
         unitsOfMeasure,
         materialTypes,
+        referrers,
         recipeImageSize,
         updateCurrency,
         updateRecipeImageSize,
@@ -113,6 +152,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         addMaterialType,
         updateMaterialType,
         deleteMaterialType,
+        addReferrer,
+        updateReferrer,
+        deleteReferrer,
       }}
     >
       {children}

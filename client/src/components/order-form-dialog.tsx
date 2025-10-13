@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, Plus, Pencil, Trash2 } from "lucide-react";
+import { useSettings } from "@/contexts/settings-context";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -58,6 +59,7 @@ export function OrderFormDialog({
   recipes,
   onSubmit,
 }: OrderFormDialogProps) {
+  const { referrers } = useSettings();
   const [orderNumber, setOrderNumber] = useState("");
   const [orderDate, setOrderDate] = useState("");
   const [orderDeadline, setOrderDeadline] = useState("");
@@ -336,12 +338,11 @@ export function OrderFormDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="site">Website</SelectItem>
-                    <SelectItem value="messenger">Messenger</SelectItem>
-                    <SelectItem value="facebook">Facebook</SelectItem>
-                    <SelectItem value="instagram">Instagram</SelectItem>
-                    <SelectItem value="referral">Referral</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    {referrers.map((ref) => (
+                      <SelectItem key={ref.id} value={ref.value}>
+                        {ref.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

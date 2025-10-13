@@ -38,36 +38,6 @@ export function CustomerTable({ customers, onEdit, onDelete, onView }: CustomerT
     );
   }
 
-  const getReferrerBadgeVariant = (referrer: string) => {
-    switch (referrer) {
-      case "facebook":
-      case "instagram":
-      case "messenger":
-        return "default";
-      case "site":
-        return "secondary";
-      default:
-        return "outline";
-    }
-  };
-
-  const getReferrerLabel = (referrer: string) => {
-    switch (referrer) {
-      case "site":
-        return "Website";
-      case "messenger":
-        return "Messenger";
-      case "facebook":
-        return "Facebook";
-      case "instagram":
-        return "Instagram";
-      case "referral":
-        return "Referral";
-      default:
-        return "Other";
-    }
-  };
-
   return (
     <div className="border rounded-md">
       <Table>
@@ -77,7 +47,6 @@ export function CustomerTable({ customers, onEdit, onDelete, onView }: CustomerT
             <TableHead>Email</TableHead>
             <TableHead>Phone</TableHead>
             <TableHead>Location</TableHead>
-            <TableHead>Referrer</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -98,11 +67,6 @@ export function CustomerTable({ customers, onEdit, onDelete, onView }: CustomerT
                   <div>{customer.city}, {customer.county}</div>
                   <div className="text-muted-foreground">{customer.country}</div>
                 </div>
-              </TableCell>
-              <TableCell onClick={() => onView(customer.id)} data-testid={`badge-customer-referrer-${customer.id}`}>
-                <Badge variant={getReferrerBadgeVariant(customer.referrer) as any}>
-                  {getReferrerLabel(customer.referrer)}
-                </Badge>
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex items-center justify-end gap-1">

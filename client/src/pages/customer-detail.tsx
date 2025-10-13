@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import type { Order } from "@shared/schema";
 import { useCustomers } from "@/contexts/customer-context";
+import { useSettings } from "@/contexts/settings-context";
 import { OrderFormDialog } from "@/components/order-form-dialog";
 
 // Mock recipes for order products
@@ -45,6 +46,7 @@ export default function CustomerDetailPage() {
   const [, params] = useRoute("/customers/:id");
   const [, setLocation] = useLocation();
   const { getCustomerById, getOrdersByCustomerId, addOrder, updateOrder, deleteOrder } = useCustomers();
+  const { referrers } = useSettings();
   const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
@@ -135,6 +137,11 @@ export default function CustomerDetailPage() {
       month: "short",
       day: "numeric",
     });
+  };
+
+  const getReferrerLabel = (referrerValue: string) => {
+    const referrer = referrers.find((r) => r.value === referrerValue);
+    return referrer?.name || referrerValue;
   };
 
   const handleAddOrder = (orderData: Omit<Order, "id">) => {
@@ -305,7 +312,7 @@ export default function CustomerDetailPage() {
                               {order.discount}%
                             </TableCell>
                             <TableCell data-testid={`text-referrer-${order.id}`}>
-                              <Badge variant="outline">{order.referrer}</Badge>
+                              <Badge variant="outline">{getReferrerLabel(order.referrer)}</Badge>
                             </TableCell>
                             <TableCell data-testid={`text-bill-number-${order.id}`}>
                               {order.billNumber}
