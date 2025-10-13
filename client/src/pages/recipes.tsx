@@ -1,0 +1,153 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { Plus, Scissors } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { RecipeCard } from "@/components/recipe-card";
+import { RecipeFormDialog } from "@/components/recipe-form-dialog";
+import { SearchBar } from "@/components/search-bar";
+import { EmptyState } from "@/components/empty-state";
+
+//todo: remove mock functionality
+const mockRecipes = [
+  {
+    id: "1",
+    name: "Summer Dress",
+    description: "A beautiful floral summer dress perfect for warm days. Features a flowing skirt and adjustable straps.",
+    instructions: "1. Cut fabric according to pattern\n2. Sew bodice pieces together\n3. Attach skirt to bodice\n4. Add straps and hem",
+    materialCount: 5,
+  },
+  {
+    id: "2",
+    name: "Tote Bag",
+    description: "Sturdy canvas tote bag with inner pockets. Great for shopping or everyday use.",
+    instructions: "1. Cut canvas pieces\n2. Sew side seams\n3. Add handles\n4. Reinforce stress points",
+    materialCount: 3,
+  },
+  {
+    id: "3",
+    name: "Quilted Pillowcase",
+    description: "Decorative pillowcase with quilted pattern. Adds a cozy touch to any bedroom.",
+    instructions: "1. Create quilt pattern\n2. Layer batting\n3. Quilt layers together\n4. Add zipper closure",
+    materialCount: 4,
+  },
+];
+
+export default function RecipesPage() {
+  const [, setLocation] = useLocation();
+  const [recipes, setRecipes] = useState(mockRecipes);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingRecipe, setEditingRecipe] = useState<typeof mockRecipes[0] | null>(null);
+
+  const filteredRecipes = recipes.filter(
+    (recipe) =>
+      recipe.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      recipe.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleAddRecipe = (data: { name: string; description: string; instructions: string }) => {
+    const newRecipe = {
+      id: Date.now().toString(),
+      ...data,
+      materialCount: 0,
+    };
+    setRecipes([...recipes, newRecipe]);
+    setIsFormOpen(false);
+    console.log("Recipe added:", newRecipe);
+  };
+
+  const handleEditRecipe = (id: string) => {
+    const recipe = recipes.find((r) => r.id === id);
+    if (recipe) {
+      setEditingRecipe(recipe);
+      setIsFormOpen(true);
+    }
+  };
+
+  const handleUpdateRecipe = (data: { name: string; description: string; instructions: string }) => {
+    if (editingRecipe) {
+      setRecipes(
+        recipes.map((r) =>
+          r.id === editingRecipe.id ? { ...r, ...data } : r
+        )
+      );
+      setEditingRecipe(null);
+      setIsFormOpen(false);
+      console.log("Recipe updated:", data);
+    }
+  };
+
+  const handleDeleteRecipe = (id: string) => {
+    if (confirm("Are you sure you want to delete this recipe?")) {
+      setRecipes(recipes.filter((r) => r.id !== id));
+      console.log("Recipe deleted:", id);
+    }
+  };
+
+  const handleViewRecipe = (id: string) => {
+    setLocation(`/recipes/${id}`);
+  };
+
+  return (
+    <div className="container mx-auto px-6 py-8 max-w-7xl">
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Sewing Recipes</h1>
+            <p className="text-muted-foreground">
+              Organize and manage all your sewing projects in one place
+            </p>
+          </div>
+          <Button onClick={() => { setEditingRecipe(null); setIsFormOpen(true); }} data-testid="button-add-recipe">
+            <Plus className="h-4 w-4 mr-2" />
+            Add Recipe
+          </Button>
+        </div>
+
+        {recipes.length > 0 && (
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search recipes..."
+          />
+        )}
+
+        {filteredRecipes.length === 0 && searchQuery ? (
+          <div className="text-center py-12 text-muted-foreground">
+            No recipes found matching "{searchQuery}"
+          </div>
+        ) : filteredRecipes.length === 0 ? (
+          <EmptyState
+            icon={<Scissors className="h-8 w-8" />}
+            title="No recipes yet"
+            description="Get started by creating your first sewing recipe. Add details, instructions, and materials to bring your project to life."
+            actionLabel="Add Recipe"
+            onAction={() => setIsFormOpen(true)}
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredRecipes.map((recipe) => (
+              <RecipeCard
+                key={recipe.id}
+                {...recipe}
+                onEdit={handleEditRecipe}
+                onDelete={handleDeleteRecipe}
+                onView={handleViewRecipe}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <RecipeFormDialog
+        open={isFormOpen}
+        onOpenChange={(open) => {
+          setIsFormOpen(open);
+          if (!open) setEditingRecipe(null);
+        }}
+        initialData={editingRecipe || undefined}
+        onSubmit={editingRecipe ? handleUpdateRecipe : handleAddRecipe}
+      />
+    </div>
+  );
+}

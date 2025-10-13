@@ -1,0 +1,149 @@
+import { useRoute, useLocation } from "wouter";
+import { ArrowLeft, Edit, Trash2, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+
+//todo: remove mock functionality
+const mockRecipes = {
+  "1": {
+    id: "1",
+    name: "Summer Dress",
+    description: "A beautiful floral summer dress perfect for warm days. Features a flowing skirt and adjustable straps.",
+    instructions: "1. Cut fabric according to pattern pieces\n2. Sew bodice pieces together at side seams\n3. Attach the flowing skirt to the bodice\n4. Add adjustable straps and finish with hem\n5. Add any decorative elements or buttons",
+    materials: [
+      { name: "Floral Cotton Fabric", quantity: "3 yards", color: "Pink Multi" },
+      { name: "Polyester Thread", quantity: "2 spools", color: "Pink" },
+      { name: "Elastic", quantity: "1 yard", color: "White" },
+      { name: "Buttons", quantity: "6 pieces", color: "Pearl" },
+      { name: "Hook and Eye Closures", quantity: "2 sets", color: "Silver" },
+    ],
+  },
+  "2": {
+    id: "2",
+    name: "Tote Bag",
+    description: "Sturdy canvas tote bag with inner pockets. Great for shopping or everyday use.",
+    instructions: "1. Cut canvas pieces for body and handles\n2. Sew side seams with reinforced stitching\n3. Create and attach sturdy handles\n4. Reinforce stress points at handle attachment\n5. Add inner pockets if desired",
+    materials: [
+      { name: "Canvas Fabric", quantity: "1.5 yards", color: "Natural" },
+      { name: "Cotton Thread", quantity: "1 spool", color: "Beige" },
+      { name: "Interfacing", quantity: "0.5 yards", color: "White" },
+    ],
+  },
+  "3": {
+    id: "3",
+    name: "Quilted Pillowcase",
+    description: "Decorative pillowcase with quilted pattern. Adds a cozy touch to any bedroom.",
+    instructions: "1. Create quilt pattern layout\n2. Layer batting between fabrics\n3. Quilt layers together with decorative stitching\n4. Add zipper closure on one side\n5. Finish edges with binding",
+    materials: [
+      { name: "Cotton Print Fabric", quantity: "1 yard", color: "Blue Pattern" },
+      { name: "Solid Backing Fabric", quantity: "1 yard", color: "White" },
+      { name: "Batting", quantity: "1 yard", color: "White" },
+      { name: "Invisible Zipper", quantity: "1 piece", color: "Blue" },
+    ],
+  },
+};
+
+export default function RecipeDetailPage() {
+  const [, params] = useRoute("/recipes/:id");
+  const [, setLocation] = useLocation();
+  
+  const recipe = params?.id ? mockRecipes[params.id as keyof typeof mockRecipes] : null;
+
+  if (!recipe) {
+    return (
+      <div className="container mx-auto px-6 py-8 max-w-4xl">
+        <div className="text-center py-12">
+          <h2 className="text-2xl font-bold mb-2">Recipe not found</h2>
+          <p className="text-muted-foreground mb-6">The recipe you're looking for doesn't exist.</p>
+          <Button onClick={() => setLocation("/")} data-testid="button-back-home">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Recipes
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-6 py-8 max-w-4xl">
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="text-3xl font-bold flex-1" data-testid="text-recipe-title">{recipe.name}</h1>
+          <Button variant="outline" size="icon" data-testid="button-edit-recipe-detail">
+            <Edit className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="icon" data-testid="button-delete-recipe-detail">
+            <Trash2 className="h-4 w-4 text-destructive" />
+          </Button>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Description</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground" data-testid="text-recipe-description-detail">{recipe.description}</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Instructions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {recipe.instructions.split("\n").map((step, index) => (
+                <div key={index} className="flex gap-3">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium">
+                    {index + 1}
+                  </div>
+                  <p className="flex-1 pt-0.5" data-testid={`text-instruction-${index}`}>{step.replace(/^\d+\.\s*/, "")}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Package className="h-5 w-5" />
+                Required Materials
+              </CardTitle>
+              <Badge variant="secondary" data-testid="badge-material-count-detail">
+                {recipe.materials.length} {recipe.materials.length === 1 ? "Material" : "Materials"}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {recipe.materials.map((material, index) => (
+                <div key={index}>
+                  {index > 0 && <Separator className="mb-3" />}
+                  <div className="flex items-start justify-between gap-4" data-testid={`material-item-${index}`}>
+                    <div className="flex-1">
+                      <p className="font-medium">{material.name}</p>
+                      <p className="text-sm text-muted-foreground">{material.color}</p>
+                    </div>
+                    <Badge variant="outline">{material.quantity}</Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
