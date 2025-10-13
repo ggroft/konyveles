@@ -22,13 +22,17 @@ interface CustomerContextType {
   deleteCustomer: (id: string) => void;
   getCustomerById: (id: string) => Customer | undefined;
   getOrdersByCustomerId: (customerId: string) => Order[];
+  addOrder: (order: Omit<Order, "id">) => void;
+  updateOrder: (id: string, order: Omit<Order, "id">) => void;
+  deleteOrder: (id: string) => void;
+  getOrderById: (id: string) => Order | undefined;
 }
 
 const CustomerContext = createContext<CustomerContextType | undefined>(undefined);
 
 export function CustomerProvider({ children }: { children: ReactNode }) {
   const [customers, setCustomers] = useState<Customer[]>(mockCustomers);
-  const [orders] = useState<Order[]>(mockOrders);
+  const [orders, setOrders] = useState<Order[]>(mockOrders);
 
   const addCustomer = (customerData: Omit<Customer, "id">) => {
     const newCustomer = {
@@ -54,6 +58,26 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
     return orders.filter((o) => o.customerId === customerId);
   };
 
+  const addOrder = (orderData: Omit<Order, "id">) => {
+    const newOrder: Order = {
+      id: Date.now().toString(),
+      ...orderData,
+    };
+    setOrders((prev) => [...prev, newOrder]);
+  };
+
+  const updateOrder = (id: string, orderData: Omit<Order, "id">) => {
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...orderData } : o)));
+  };
+
+  const deleteOrder = (id: string) => {
+    setOrders((prev) => prev.filter((o) => o.id !== id));
+  };
+
+  const getOrderById = (id: string) => {
+    return orders.find((o) => o.id === id);
+  };
+
   return (
     <CustomerContext.Provider
       value={{
@@ -64,6 +88,10 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
         deleteCustomer,
         getCustomerById,
         getOrdersByCustomerId,
+        addOrder,
+        updateOrder,
+        deleteOrder,
+        getOrderById,
       }}
     >
       {children}
