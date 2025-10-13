@@ -26,9 +26,10 @@ interface CustomerTableProps {
   customers: Customer[];
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
+  onView: (id: string) => void;
 }
 
-export function CustomerTable({ customers, onEdit, onDelete }: CustomerTableProps) {
+export function CustomerTable({ customers, onEdit, onDelete, onView }: CustomerTableProps) {
   if (customers.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground" data-testid="text-no-customers">
@@ -82,23 +83,23 @@ export function CustomerTable({ customers, onEdit, onDelete }: CustomerTableProp
         </TableHeader>
         <TableBody>
           {customers.map((customer) => (
-            <TableRow key={customer.id} className="hover-elevate" data-testid={`row-customer-${customer.id}`}>
-              <TableCell className="font-medium" data-testid={`text-customer-name-${customer.id}`}>
+            <TableRow key={customer.id} className="hover-elevate cursor-pointer" data-testid={`row-customer-${customer.id}`}>
+              <TableCell className="font-medium" onClick={() => onView(customer.id)} data-testid={`text-customer-name-${customer.id}`}>
                 {customer.name}
               </TableCell>
-              <TableCell data-testid={`text-customer-email-${customer.id}`}>
+              <TableCell onClick={() => onView(customer.id)} data-testid={`text-customer-email-${customer.id}`}>
                 {customer.email}
               </TableCell>
-              <TableCell data-testid={`text-customer-phone-${customer.id}`}>
+              <TableCell onClick={() => onView(customer.id)} data-testid={`text-customer-phone-${customer.id}`}>
                 {customer.phoneNumber}
               </TableCell>
-              <TableCell data-testid={`text-customer-location-${customer.id}`}>
+              <TableCell onClick={() => onView(customer.id)} data-testid={`text-customer-location-${customer.id}`}>
                 <div className="text-sm">
                   <div>{customer.city}, {customer.county}</div>
                   <div className="text-muted-foreground">{customer.country}</div>
                 </div>
               </TableCell>
-              <TableCell data-testid={`badge-customer-referrer-${customer.id}`}>
+              <TableCell onClick={() => onView(customer.id)} data-testid={`badge-customer-referrer-${customer.id}`}>
                 <Badge variant={getReferrerBadgeVariant(customer.referrer) as any}>
                   {getReferrerLabel(customer.referrer)}
                 </Badge>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plus, Users } from "lucide-react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { CustomerTable } from "@/components/customer-table";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
@@ -44,6 +45,7 @@ const mockCustomers = [
 ];
 
 export default function CustomersPage() {
+  const [, setLocation] = useLocation();
   const [customers, setCustomers] = useState(mockCustomers);
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -113,6 +115,10 @@ export default function CustomersPage() {
     }
   };
 
+  const handleViewCustomer = (id: string) => {
+    setLocation(`/customers/${id}`);
+  };
+
   return (
     <div className="container mx-auto px-6 py-8 max-w-7xl">
       <div className="flex flex-col gap-6">
@@ -154,6 +160,7 @@ export default function CustomersPage() {
             customers={filteredCustomers}
             onEdit={handleEditCustomer}
             onDelete={handleDeleteCustomer}
+            onView={handleViewCustomer}
           />
         )}
       </div>
