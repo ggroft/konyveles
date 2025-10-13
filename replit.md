@@ -4,6 +4,31 @@
 
 The Sewing Recipe Manager is a full-stack web application designed to help users organize and manage their sewing projects. The application allows users to create and manage sewing recipes (project patterns), track materials inventory, and maintain customer information. Built with a modern tech stack, it provides an intuitive interface for managing the complete lifecycle of sewing projects from planning to execution.
 
+## Recent Changes (October 13, 2025)
+
+### Recipe Image Upload Feature
+- Added image upload/modify/delete functionality to recipe forms
+- Images are stored as base64 data URLs for easy preview and display
+- Recipe cards now display uploaded images
+- Recipe detail pages show full-size recipe images
+- Upload UI includes drag-and-drop zone and file selection button
+- Change and remove buttons available when image is present
+
+### Recipe Image Size Configuration
+- Admin settings now include recipe image size configuration
+- Three size options: Small (h-32), Medium (h-48), Large (h-64)
+- Size setting applies globally to all recipe cards
+- Changes in admin propagate immediately to recipe displays
+- Settings persisted in application context (SettingsContext)
+
+### Settings Context Enhancements
+- Centralized application settings management
+- Currency settings (code and symbol)
+- Units of measure configuration
+- Material types management
+- Recipe image size preference
+- All settings accessible throughout the application
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -65,10 +90,11 @@ Preferred communication style: Simple, everyday language.
 ### Data Models
 
 **Core Entities**
-1. **Recipes** - Sewing project patterns with name, description, instructions, and associated materials
+1. **Recipes** - Sewing project patterns with name, description, instructions, associated materials, and optional image
 2. **Materials** - Inventory items with properties like name, type, unit of measure, dimensions, quantity, and unit price
 3. **Customers** - Client information including contact details, location (country/county/city), and referral source
 4. **Recipe Materials** - Junction table linking recipes to materials with quantities
+5. **Application Settings** - Centralized configuration for currency, units of measure, material types, and recipe image display preferences
 
 **Schema Features**
 - UUID primary keys generated via PostgreSQL `gen_random_uuid()`
