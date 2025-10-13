@@ -21,7 +21,65 @@ interface Recipe {
   materials: RecipeMaterial[];
 }
 
-//todo: remove mock functionality
+interface InventoryMaterial {
+  id: string;
+  name: string;
+  type: string;
+  unitOfMeasure: string;
+  length?: number;
+  width?: number;
+  quantity: number;
+  unitPrice: number;
+}
+
+//todo: remove mock functionality - materials inventory
+const mockInventoryMaterials: InventoryMaterial[] = [
+  {
+    id: "1",
+    name: "Cotton Fabric",
+    type: "Fabric",
+    unitOfMeasure: "meter",
+    length: 5.5,
+    quantity: 3,
+    unitPrice: 12.50,
+  },
+  {
+    id: "2",
+    name: "Polyester Thread",
+    type: "Thread",
+    unitOfMeasure: "piece",
+    quantity: 10,
+    unitPrice: 3.99,
+  },
+  {
+    id: "3",
+    name: "Invisible Zipper",
+    type: "Notions",
+    unitOfMeasure: "piece",
+    quantity: 5,
+    unitPrice: 2.50,
+  },
+  {
+    id: "4",
+    name: "Silk Lining",
+    type: "Fabric",
+    unitOfMeasure: "square_meter",
+    length: 2.5,
+    width: 1.5,
+    quantity: 2,
+    unitPrice: 25.00,
+  },
+  {
+    id: "5",
+    name: "Metal Buttons",
+    type: "Notions",
+    unitOfMeasure: "piece",
+    quantity: 24,
+    unitPrice: 0.75,
+  },
+];
+
+//todo: remove mock functionality - recipes
 const mockRecipes: Recipe[] = [
   {
     id: "1",
@@ -190,6 +248,7 @@ export default function RecipesPage() {
           setIsFormOpen(open);
           if (!open) setEditingRecipe(null);
         }}
+        materialsInventory={mockInventoryMaterials}
         initialData={editingRecipe || undefined}
         onSubmit={editingRecipe ? handleUpdateRecipe : handleAddRecipe}
       />

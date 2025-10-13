@@ -19,8 +19,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Trash2, Edit } from "lucide-react";
+import { Plus, Trash2, Edit, Check, ChevronsUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 interface RecipeMaterial {
   materialName: string;
@@ -28,9 +42,21 @@ interface RecipeMaterial {
   unitOfMeasure: string;
 }
 
+interface InventoryMaterial {
+  id: string;
+  name: string;
+  type: string;
+  unitOfMeasure: string;
+  length?: number;
+  width?: number;
+  quantity: number;
+  unitPrice: number;
+}
+
 interface RecipeFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  materialsInventory: InventoryMaterial[];
   initialData?: {
     id: string;
     name: string;
@@ -49,6 +75,7 @@ interface RecipeFormDialogProps {
 export function RecipeFormDialog({
   open,
   onOpenChange,
+  materialsInventory,
   initialData,
   onSubmit,
 }: RecipeFormDialogProps) {
@@ -63,6 +90,7 @@ export function RecipeFormDialog({
   const [materialName, setMaterialName] = useState("");
   const [materialQuantity, setMaterialQuantity] = useState("");
   const [materialUnit, setMaterialUnit] = useState("meter");
+  const [materialComboOpen, setMaterialComboOpen] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +112,16 @@ export function RecipeFormDialog({
     setMaterialUnit("meter");
     setShowMaterialForm(false);
     setEditingMaterialIndex(null);
+    setMaterialComboOpen(false);
+  };
+
+  const handleMaterialSelect = (materialId: string) => {
+    const selectedMaterial = materialsInventory.find(m => m.id === materialId);
+    if (selectedMaterial) {
+      setMaterialName(selectedMaterial.name);
+      setMaterialUnit(selectedMaterial.unitOfMeasure);
+    }
+    setMaterialComboOpen(false);
   };
 
   const handleAddMaterial = () => {
@@ -215,18 +253,57 @@ export function RecipeFormDialog({
               {showMaterialForm && (
                 <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
                   <div className="space-y-2">
-                    <Label htmlFor="materialName">Material Name</Label>
-                    <Input
-                      id="materialName"
-                      placeholder="e.g., Cotton Fabric"
-                      value={materialName}
-                      onChange={(e) => setMaterialName(e.target.value)}
-                      data-testid="input-material-name-recipe"
-                    />
+                    <Label htmlFor="materialName">Select Material from Inventory</Label>
+                    <Popover open={materialComboOpen} onOpenChange={setMaterialComboOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={materialComboOpen}
+                          className="w-full justify-between"
+                          type="button"
+                          data-testid="button-select-material"
+                        >
+                          {materialName || "Select material..."}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-full p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Search materials..." />
+                          <CommandList>
+                            <CommandEmpty>No material found.</CommandEmpty>
+                            <CommandGroup>
+                              {materialsInventory.map((material) => (
+                                <CommandItem
+                                  key={material.id}
+                                  value={material.name}
+                                  onSelect={() => handleMaterialSelect(material.id)}
+                                  data-testid={`option-material-${material.id}`}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      materialName === material.name ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  <div className="flex-1">
+                                    <div className="font-medium">{material.name}</div>
+                                    <div className="text-sm text-muted-foreground">
+                                      {material.type} • {material.quantity} {getUnitLabel(material.unitOfMeasure)}
+                                    </div>
+                                  </div>
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="materialQuantity">Quantity</Label>
+                      <Label htmlFor="materialQuantity">Quantity Needed</Label>
                       <Input
                         id="materialQuantity"
                         type="number"
