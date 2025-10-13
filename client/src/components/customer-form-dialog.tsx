@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -58,6 +58,29 @@ export function CustomerFormDialog({
   const [phoneNumber, setPhoneNumber] = useState(initialData?.phoneNumber || "");
   const [email, setEmail] = useState(initialData?.email || "");
   const [referrer, setReferrer] = useState(initialData?.referrer || "site");
+
+  // Update form when initialData changes (for editing)
+  useEffect(() => {
+    if (initialData) {
+      setName(initialData.name);
+      setCountry(initialData.country);
+      setCounty(initialData.county);
+      setCity(initialData.city);
+      setPostalAddress(initialData.postalAddress);
+      setPhoneNumber(initialData.phoneNumber);
+      setEmail(initialData.email);
+      setReferrer(initialData.referrer);
+    } else {
+      setName("");
+      setCountry("");
+      setCounty("");
+      setCity("");
+      setPostalAddress("");
+      setPhoneNumber("");
+      setEmail("");
+      setReferrer("site");
+    }
+  }, [initialData]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

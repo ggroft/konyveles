@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -55,6 +55,27 @@ export function MaterialFormDialog({
   const [width, setWidth] = useState(initialData?.width?.toString() || "");
   const [quantity, setQuantity] = useState(initialData?.quantity.toString() || "");
   const [unitPrice, setUnitPrice] = useState(initialData?.unitPrice.toString() || "");
+
+  // Update form when initialData changes (for editing)
+  useEffect(() => {
+    if (initialData) {
+      setName(initialData.name);
+      setType(initialData.type);
+      setUnitOfMeasure(initialData.unitOfMeasure);
+      setLength(initialData.length?.toString() || "");
+      setWidth(initialData.width?.toString() || "");
+      setQuantity(initialData.quantity.toString());
+      setUnitPrice(initialData.unitPrice.toString());
+    } else {
+      setName("");
+      setType("");
+      setUnitOfMeasure("meter");
+      setLength("");
+      setWidth("");
+      setQuantity("");
+      setUnitPrice("");
+    }
+  }, [initialData]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
