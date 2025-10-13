@@ -41,6 +41,15 @@ export function Header() {
             >
               Customers
             </Link>
+            <Link
+              href="/admin"
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors hover-elevate active-elevate-2 ${
+                location === "/admin" ? "bg-accent text-accent-foreground" : "text-foreground"
+              }`}
+              data-testid="link-admin"
+            >
+              Admin
+            </Link>
           </nav>
         </div>
         <ThemeToggle />
