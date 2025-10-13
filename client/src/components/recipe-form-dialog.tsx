@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -91,6 +91,21 @@ export function RecipeFormDialog({
   const [materialQuantity, setMaterialQuantity] = useState("");
   const [materialUnit, setMaterialUnit] = useState("meter");
   const [materialComboOpen, setMaterialComboOpen] = useState(false);
+
+  // Update form when initialData changes (for editing)
+  useEffect(() => {
+    if (initialData) {
+      setName(initialData.name);
+      setDescription(initialData.description);
+      setInstructions(initialData.instructions);
+      setMaterials(initialData.materials);
+    } else {
+      setName("");
+      setDescription("");
+      setInstructions("");
+      setMaterials([]);
+    }
+  }, [initialData]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
