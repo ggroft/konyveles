@@ -19,6 +19,7 @@ interface Recipe {
   description: string;
   instructions: string;
   materials: RecipeMaterial[];
+  imageUrl?: string;
 }
 
 interface InventoryMaterial {
@@ -158,6 +159,7 @@ export default function RecipesPage() {
     description: string;
     instructions: string;
     materials: RecipeMaterial[];
+    imageUrl?: string;
   }) => {
     const newRecipe: Recipe = {
       id: Date.now().toString(),
@@ -181,6 +183,7 @@ export default function RecipesPage() {
     description: string;
     instructions: string;
     materials: RecipeMaterial[];
+    imageUrl?: string;
   }) => {
     if (editingRecipe) {
       const updatedRecipe: Recipe = {
@@ -254,6 +257,7 @@ export default function RecipesPage() {
                 name={recipe.name}
                 description={recipe.description}
                 materialCount={recipe.materials.length}
+                imageUrl={recipe.imageUrl}
                 onEdit={handleEditRecipe}
                 onDelete={handleDeleteRecipe}
                 onView={handleViewRecipe}
