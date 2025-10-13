@@ -9,6 +9,7 @@ import { Header } from "@/components/header";
 import RecipesPage from "@/pages/recipes";
 import MaterialsPage from "@/pages/materials";
 import CustomersPage from "@/pages/customers";
+import CustomerDetailPage from "@/pages/customer-detail";
 import RecipeDetailPage from "@/pages/recipe-detail";
 import AdminPage from "@/pages/admin";
 import NotFound from "@/pages/not-found";
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/" component={RecipesPage} />
       <Route path="/materials" component={MaterialsPage} />
       <Route path="/customers" component={CustomersPage} />
+      <Route path="/customers/:id" component={CustomerDetailPage} />
       <Route path="/admin" component={AdminPage} />
       <Route path="/recipes/:id" component={RecipeDetailPage} />
       <Route component={NotFound} />
