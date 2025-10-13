@@ -95,22 +95,24 @@ export function RecipeFormDialog({
   const [materialUnit, setMaterialUnit] = useState("meter");
   const [materialComboOpen, setMaterialComboOpen] = useState(false);
 
-  // Update form when initialData changes (for editing)
+  // Update form when dialog opens or initialData changes
   useEffect(() => {
-    if (initialData) {
-      setName(initialData.name);
-      setDescription(initialData.description);
-      setInstructions(initialData.instructions);
-      setMaterials(initialData.materials);
-      setImageUrl(initialData.imageUrl || "");
-    } else {
-      setName("");
-      setDescription("");
-      setInstructions("");
-      setMaterials([]);
-      setImageUrl("");
+    if (open) {
+      if (initialData) {
+        setName(initialData.name);
+        setDescription(initialData.description);
+        setInstructions(initialData.instructions);
+        setMaterials(initialData.materials);
+        setImageUrl(initialData.imageUrl || "");
+      } else {
+        setName("");
+        setDescription("");
+        setInstructions("");
+        setMaterials([]);
+        setImageUrl("");
+      }
     }
-  }, [initialData]);
+  }, [open, initialData]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -130,16 +132,7 @@ export function RecipeFormDialog({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({ name, description, instructions, materials, imageUrl: imageUrl || undefined });
-    resetForm();
-  };
-
-  const resetForm = () => {
-    setName("");
-    setDescription("");
-    setInstructions("");
-    setMaterials([]);
-    setImageUrl("");
-    resetMaterialForm();
+    onOpenChange(false);
   };
 
   const resetMaterialForm = () => {
