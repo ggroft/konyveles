@@ -14,9 +14,11 @@ interface Material {
   id: string;
   name: string;
   type: string;
-  color: string;
+  unitOfMeasure: string;
+  length?: number;
+  width?: number;
   quantity: number;
-  unit: string;
+  unitPrice: number;
 }
 
 interface MaterialTableProps {
@@ -34,6 +36,32 @@ export function MaterialTable({ materials, onEdit, onDelete }: MaterialTableProp
     );
   }
 
+  const getUnitLabel = (unitOfMeasure: string) => {
+    switch (unitOfMeasure) {
+      case "meter":
+        return "m";
+      case "square_meter":
+        return "m²";
+      case "piece":
+        return "pcs";
+      default:
+        return unitOfMeasure;
+    }
+  };
+
+  const formatDimensions = (material: Material) => {
+    if (material.unitOfMeasure === "square_meter" && material.length && material.width) {
+      return `${material.length} × ${material.width} m`;
+    } else if (material.unitOfMeasure === "meter" && material.length) {
+      return `${material.length} m`;
+    }
+    return "—";
+  };
+
+  const calculateTotalPrice = (material: Material) => {
+    return (material.quantity * material.unitPrice).toFixed(2);
+  };
+
   return (
     <div className="border rounded-md">
       <Table>
@@ -41,8 +69,11 @@ export function MaterialTable({ materials, onEdit, onDelete }: MaterialTableProp
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Type</TableHead>
-            <TableHead>Color</TableHead>
+            <TableHead>Unit</TableHead>
+            <TableHead>Dimensions</TableHead>
             <TableHead>Quantity</TableHead>
+            <TableHead>Unit Price</TableHead>
+            <TableHead>Total Price</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -55,9 +86,20 @@ export function MaterialTable({ materials, onEdit, onDelete }: MaterialTableProp
               <TableCell data-testid={`text-material-type-${material.id}`}>
                 <Badge variant="secondary">{material.type}</Badge>
               </TableCell>
-              <TableCell data-testid={`text-material-color-${material.id}`}>{material.color}</TableCell>
+              <TableCell data-testid={`text-material-unit-${material.id}`}>
+                {getUnitLabel(material.unitOfMeasure)}
+              </TableCell>
+              <TableCell data-testid={`text-material-dimensions-${material.id}`}>
+                {formatDimensions(material)}
+              </TableCell>
               <TableCell data-testid={`text-material-quantity-${material.id}`}>
-                {material.quantity} {material.unit}
+                {material.quantity} {getUnitLabel(material.unitOfMeasure)}
+              </TableCell>
+              <TableCell data-testid={`text-material-unit-price-${material.id}`}>
+                ${material.unitPrice.toFixed(2)}
+              </TableCell>
+              <TableCell data-testid={`text-material-total-price-${material.id}`}>
+                ${calculateTotalPrice(material)}
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex items-center justify-end gap-1">

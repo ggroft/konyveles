@@ -36,6 +36,16 @@ export function Header() {
                 Materials
               </a>
             </Link>
+            <Link href="/customers">
+              <a
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors hover-elevate active-elevate-2 ${
+                  location === "/customers" ? "bg-accent text-accent-foreground" : "text-foreground"
+                }`}
+                data-testid="link-customers"
+              >
+                Customers
+              </a>
+            </Link>
           </nav>
         </div>
         <ThemeToggle />

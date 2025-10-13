@@ -10,6 +10,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface MaterialFormDialogProps {
   open: boolean;
@@ -18,16 +25,20 @@ interface MaterialFormDialogProps {
     id: string;
     name: string;
     type: string;
-    color: string;
+    unitOfMeasure: string;
+    length?: number;
+    width?: number;
     quantity: number;
-    unit: string;
+    unitPrice: number;
   };
   onSubmit: (data: {
     name: string;
     type: string;
-    color: string;
+    unitOfMeasure: string;
+    length?: number;
+    width?: number;
     quantity: number;
-    unit: string;
+    unitPrice: number;
   }) => void;
 }
 
@@ -39,29 +50,37 @@ export function MaterialFormDialog({
 }: MaterialFormDialogProps) {
   const [name, setName] = useState(initialData?.name || "");
   const [type, setType] = useState(initialData?.type || "");
-  const [color, setColor] = useState(initialData?.color || "");
+  const [unitOfMeasure, setUnitOfMeasure] = useState(initialData?.unitOfMeasure || "meter");
+  const [length, setLength] = useState(initialData?.length?.toString() || "");
+  const [width, setWidth] = useState(initialData?.width?.toString() || "");
   const [quantity, setQuantity] = useState(initialData?.quantity.toString() || "");
-  const [unit, setUnit] = useState(initialData?.unit || "yards");
+  const [unitPrice, setUnitPrice] = useState(initialData?.unitPrice.toString() || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({
       name,
       type,
-      color,
+      unitOfMeasure,
+      length: length ? parseFloat(length) : undefined,
+      width: width ? parseFloat(width) : undefined,
       quantity: parseFloat(quantity),
-      unit,
+      unitPrice: parseFloat(unitPrice),
     });
     setName("");
     setType("");
-    setColor("");
+    setUnitOfMeasure("meter");
+    setLength("");
+    setWidth("");
     setQuantity("");
-    setUnit("yards");
+    setUnitPrice("");
   };
+
+  const showDimensions = unitOfMeasure === "meter" || unitOfMeasure === "square_meter";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg" data-testid="dialog-material-form">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-material-form">
         <DialogHeader>
           <DialogTitle>{initialData ? "Edit Material" : "Add New Material"}</DialogTitle>
           <DialogDescription>
@@ -83,6 +102,7 @@ export function MaterialFormDialog({
                 data-testid="input-material-name"
               />
             </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="type">Type</Label>
@@ -96,17 +116,51 @@ export function MaterialFormDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="color">Color</Label>
-                <Input
-                  id="color"
-                  placeholder="e.g., Navy Blue"
-                  value={color}
-                  onChange={(e) => setColor(e.target.value)}
-                  required
-                  data-testid="input-material-color"
-                />
+                <Label htmlFor="unitOfMeasure">Unit of Measure</Label>
+                <Select value={unitOfMeasure} onValueChange={setUnitOfMeasure}>
+                  <SelectTrigger id="unitOfMeasure" data-testid="select-unit-of-measure">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="meter">Meter</SelectItem>
+                    <SelectItem value="square_meter">Square Meter</SelectItem>
+                    <SelectItem value="piece">Piece</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
+
+            {showDimensions && (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="length">Length (m) {unitOfMeasure === "square_meter" && "*"}</Label>
+                  <Input
+                    id="length"
+                    type="number"
+                    step="0.01"
+                    placeholder="e.g., 5.5"
+                    value={length}
+                    onChange={(e) => setLength(e.target.value)}
+                    required={unitOfMeasure === "square_meter"}
+                    data-testid="input-material-length"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="width">Width (m) {unitOfMeasure === "square_meter" && "*"}</Label>
+                  <Input
+                    id="width"
+                    type="number"
+                    step="0.01"
+                    placeholder="e.g., 1.5"
+                    value={width}
+                    onChange={(e) => setWidth(e.target.value)}
+                    required={unitOfMeasure === "square_meter"}
+                    data-testid="input-material-width"
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="quantity">Quantity</Label>
@@ -122,14 +176,16 @@ export function MaterialFormDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="unit">Unit</Label>
+                <Label htmlFor="unitPrice">Unit Price ($)</Label>
                 <Input
-                  id="unit"
-                  placeholder="e.g., yards"
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
+                  id="unitPrice"
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g., 12.50"
+                  value={unitPrice}
+                  onChange={(e) => setUnitPrice(e.target.value)}
                   required
-                  data-testid="input-material-unit"
+                  data-testid="input-material-unit-price"
                 />
               </div>
             </div>

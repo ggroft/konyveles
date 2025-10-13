@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header";
 import RecipesPage from "@/pages/recipes";
 import MaterialsPage from "@/pages/materials";
+import CustomersPage from "@/pages/customers";
 import RecipeDetailPage from "@/pages/recipe-detail";
 import NotFound from "@/pages/not-found";
 
@@ -15,6 +16,7 @@ function Router() {
     <Switch>
       <Route path="/" component={RecipesPage} />
       <Route path="/materials" component={MaterialsPage} />
+      <Route path="/customers" component={CustomersPage} />
       <Route path="/recipes/:id" component={RecipeDetailPage} />
       <Route component={NotFound} />
     </Switch>

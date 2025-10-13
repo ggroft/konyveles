@@ -6,71 +6,86 @@ import { MaterialFormDialog } from "@/components/material-form-dialog";
 import { SearchBar } from "@/components/search-bar";
 import { EmptyState } from "@/components/empty-state";
 
+interface Material {
+  id: string;
+  name: string;
+  type: string;
+  unitOfMeasure: string;
+  length?: number;
+  width?: number;
+  quantity: number;
+  unitPrice: number;
+}
+
 //todo: remove mock functionality
-const mockMaterials = [
+const mockMaterials: Material[] = [
   {
     id: "1",
     name: "Cotton Fabric",
     type: "Fabric",
-    color: "Navy Blue",
-    quantity: 5,
-    unit: "yards",
+    unitOfMeasure: "meter",
+    length: 5.5,
+    quantity: 3,
+    unitPrice: 12.50,
   },
   {
     id: "2",
     name: "Polyester Thread",
     type: "Thread",
-    color: "White",
+    unitOfMeasure: "piece",
     quantity: 10,
-    unit: "spools",
+    unitPrice: 3.99,
   },
   {
     id: "3",
     name: "Invisible Zipper",
     type: "Notions",
-    color: "Black",
-    quantity: 3,
-    unit: "pieces",
+    unitOfMeasure: "piece",
+    quantity: 5,
+    unitPrice: 2.50,
   },
   {
     id: "4",
     name: "Silk Lining",
     type: "Fabric",
-    color: "Cream",
-    quantity: 2.5,
-    unit: "yards",
+    unitOfMeasure: "square_meter",
+    length: 2.5,
+    width: 1.5,
+    quantity: 2,
+    unitPrice: 25.00,
   },
   {
     id: "5",
     name: "Metal Buttons",
     type: "Notions",
-    color: "Gold",
-    quantity: 12,
-    unit: "pieces",
+    unitOfMeasure: "piece",
+    quantity: 24,
+    unitPrice: 0.75,
   },
 ];
 
 export default function MaterialsPage() {
-  const [materials, setMaterials] = useState(mockMaterials);
+  const [materials, setMaterials] = useState<Material[]>(mockMaterials);
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingMaterial, setEditingMaterial] = useState<typeof mockMaterials[0] | null>(null);
+  const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
 
   const filteredMaterials = materials.filter(
     (material) =>
       material.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      material.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      material.color.toLowerCase().includes(searchQuery.toLowerCase())
+      material.type.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleAddMaterial = (data: {
     name: string;
     type: string;
-    color: string;
+    unitOfMeasure: string;
+    length?: number;
+    width?: number;
     quantity: number;
-    unit: string;
+    unitPrice: number;
   }) => {
-    const newMaterial = {
+    const newMaterial: Material = {
       id: Date.now().toString(),
       ...data,
     };
@@ -90,14 +105,20 @@ export default function MaterialsPage() {
   const handleUpdateMaterial = (data: {
     name: string;
     type: string;
-    color: string;
+    unitOfMeasure: string;
+    length?: number;
+    width?: number;
     quantity: number;
-    unit: string;
+    unitPrice: number;
   }) => {
     if (editingMaterial) {
+      const updatedMaterial: Material = {
+        ...editingMaterial,
+        ...data,
+      };
       setMaterials(
         materials.map((m) =>
-          m.id === editingMaterial.id ? { ...m, ...data } : m
+          m.id === editingMaterial.id ? updatedMaterial : m
         )
       );
       setEditingMaterial(null);
