@@ -259,11 +259,11 @@ export function RecipeFormDialog({
               <Label htmlFor="recipeImage">Recipe Image (Optional)</Label>
               {imageUrl ? (
                 <div className="space-y-2">
-                  <div className="relative w-full h-48 border rounded-md overflow-hidden">
+                  <div className="relative w-full h-48 border rounded-md overflow-hidden bg-muted/30 flex items-center justify-center">
                     <img
                       src={imageUrl}
                       alt="Recipe preview"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                       data-testid="img-recipe-preview"
                     />
                   </div>

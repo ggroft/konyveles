@@ -210,11 +210,11 @@ export default function RecipeDetailPage() {
         {recipe.imageUrl && (
           <Card>
             <CardContent className="p-0">
-              <div className="w-full h-80 overflow-hidden rounded-md">
+              <div className="w-full h-80 overflow-hidden rounded-md bg-muted/30 flex items-center justify-center">
                 <img
                   src={recipe.imageUrl}
                   alt={recipe.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                   data-testid="img-recipe-detail"
                 />
               </div>

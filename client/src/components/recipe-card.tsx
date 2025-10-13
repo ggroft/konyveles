@@ -36,11 +36,11 @@ export function RecipeCard({
   return (
     <Card className="hover-elevate cursor-pointer transition-shadow" onClick={() => onView(id)} data-testid={`card-recipe-${id}`}>
       {imageUrl && (
-        <div className={`w-full ${imageHeightClass} overflow-hidden`}>
+        <div className={`w-full ${imageHeightClass} overflow-hidden bg-muted/30`}>
           <img
             src={imageUrl}
             alt={name}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
             data-testid={`img-recipe-${id}`}
           />
         </div>
