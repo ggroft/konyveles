@@ -184,6 +184,7 @@ export default function RecipesPage() {
 
         {filteredRecipes.length === 0 ? (
           <EmptyState
+            icon={<Scissors className="h-12 w-12" />}
             title="No Recipes Found"
             description={searchQuery ? "Try adjusting your search terms" : "Get started by creating your first sewing recipe"}
             actionLabel="Create Recipe"

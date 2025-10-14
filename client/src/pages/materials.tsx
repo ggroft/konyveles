@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Plus, Package } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { MaterialTable } from "@/components/material-table";
 import { MaterialFormDialog } from "@/components/material-form-dialog";
 import { SearchBar } from "@/components/search-bar";
 import { EmptyState } from "@/components/empty-state";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 
 interface Material {
   id: string;
@@ -17,58 +20,66 @@ interface Material {
   unitPrice: number;
 }
 
-//todo: remove mock functionality
-const mockMaterials: Material[] = [
-  {
-    id: "1",
-    name: "Cotton Fabric",
-    type: "Fabric",
-    unitOfMeasure: "meter",
-    length: 5.5,
-    quantity: 3,
-    unitPrice: 12.50,
-  },
-  {
-    id: "2",
-    name: "Polyester Thread",
-    type: "Thread",
-    unitOfMeasure: "piece",
-    quantity: 10,
-    unitPrice: 3.99,
-  },
-  {
-    id: "3",
-    name: "Invisible Zipper",
-    type: "Notions",
-    unitOfMeasure: "piece",
-    quantity: 5,
-    unitPrice: 2.50,
-  },
-  {
-    id: "4",
-    name: "Silk Lining",
-    type: "Fabric",
-    unitOfMeasure: "square_meter",
-    length: 2.5,
-    width: 1.5,
-    quantity: 2,
-    unitPrice: 25.00,
-  },
-  {
-    id: "5",
-    name: "Metal Buttons",
-    type: "Notions",
-    unitOfMeasure: "piece",
-    quantity: 24,
-    unitPrice: 0.75,
-  },
-];
-
 export default function MaterialsPage() {
-  const [materials, setMaterials] = useState<Material[]>(mockMaterials);
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
+
+  const { data: materials = [], isLoading } = useQuery<Material[]>({
+    queryKey: ["/api/materials"],
+  });
+
+  const addMutation = useMutation({
+    mutationFn: (data: Omit<Material, "id">) =>
+      apiRequest("POST", "/api/materials", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/materials"] });
+      toast({ title: "Material added successfully" });
+      setIsFormOpen(false);
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error adding material", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Material> }) =>
+      apiRequest("PATCH", `/api/materials/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/materials"] });
+      toast({ title: "Material updated successfully" });
+      setEditingMaterial(null);
+      setIsFormOpen(false);
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error updating material", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest("DELETE", `/api/materials/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/materials"] });
+      toast({ title: "Material deleted successfully" });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error deleting material", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
 
   const filteredMaterials = materials.filter(
     (material) =>
@@ -85,13 +96,7 @@ export default function MaterialsPage() {
     quantity: number;
     unitPrice: number;
   }) => {
-    const newMaterial: Material = {
-      id: Date.now().toString(),
-      ...data,
-    };
-    setMaterials([...materials, newMaterial]);
-    setIsFormOpen(false);
-    console.log("Material added:", newMaterial);
+    addMutation.mutate(data);
   };
 
   const handleEditMaterial = (id: string) => {
@@ -112,27 +117,25 @@ export default function MaterialsPage() {
     unitPrice: number;
   }) => {
     if (editingMaterial) {
-      const updatedMaterial: Material = {
-        ...editingMaterial,
-        ...data,
-      };
-      setMaterials(
-        materials.map((m) =>
-          m.id === editingMaterial.id ? updatedMaterial : m
-        )
-      );
-      setEditingMaterial(null);
-      setIsFormOpen(false);
-      console.log("Material updated:", data);
+      updateMutation.mutate({ id: editingMaterial.id, data });
     }
   };
 
   const handleDeleteMaterial = (id: string) => {
     if (confirm("Are you sure you want to delete this material?")) {
-      setMaterials(materials.filter((m) => m.id !== id));
-      console.log("Material deleted:", id);
+      deleteMutation.mutate(id);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-6 py-8 max-w-7xl">
+        <div className="text-center py-12 text-muted-foreground">
+          Loading materials...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-6 py-8 max-w-7xl">
@@ -164,7 +167,7 @@ export default function MaterialsPage() {
           </div>
         ) : filteredMaterials.length === 0 ? (
           <EmptyState
-            icon={<Package className="h-8 w-8" />}
+            icon={<Package className="h-12 w-12" />}
             title="No materials yet"
             description="Start building your materials inventory. Add fabrics, threads, and notions to track your supplies."
             actionLabel="Add Material"
@@ -177,17 +180,17 @@ export default function MaterialsPage() {
             onDelete={handleDeleteMaterial}
           />
         )}
-      </div>
 
-      <MaterialFormDialog
-        open={isFormOpen}
-        onOpenChange={(open) => {
-          setIsFormOpen(open);
-          if (!open) setEditingMaterial(null);
-        }}
-        initialData={editingMaterial || undefined}
-        onSubmit={editingMaterial ? handleUpdateMaterial : handleAddMaterial}
-      />
+        <MaterialFormDialog
+          open={isFormOpen}
+          onOpenChange={(open) => {
+            setIsFormOpen(open);
+            if (!open) setEditingMaterial(null);
+          }}
+          onSubmit={editingMaterial ? handleUpdateMaterial : handleAddMaterial}
+          initialData={editingMaterial || undefined}
+        />
+      </div>
     </div>
   );
 }
