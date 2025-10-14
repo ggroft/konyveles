@@ -32,7 +32,24 @@ This will create all tables for:
 - ✅ Orders (with line items and payment tracking)
 - ✅ Settings (units of measure, material types, referrers)
 
-### Step 3: Restart the Application
+### Step 3: Add Test Data (Optional)
+
+To populate the database with sample data for testing:
+
+```bash
+mysql -u recipe -p sewing_recipe < test_data.sql
+```
+
+This will add:
+- 8 Units of Measure (Meter, Yard, Piece, etc.)
+- 8 Material Types (Fabric, Thread, Notions, etc.)
+- 6 Referrer Sources (Website, Facebook, Instagram, etc.)
+- 5 Customers (Portuguese sample customers)
+- 14 Materials in inventory (Fabrics, threads, buttons, etc.)
+- 5 Recipes (Summer Dress, Tote Bag, Pillowcase, Apron, Scarf)
+- 5 Orders with line items
+
+### Step 4: Restart the Application
 
 In Replit, just type:
 ```
