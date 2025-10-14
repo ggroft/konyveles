@@ -13,6 +13,8 @@ import type {
   MaterialType, InsertMaterialType,
   Referrer, InsertReferrer,
 } from "@shared/schema";
+import { config } from "./config";
+import { MockStorage } from "./mock-storage";
 
 export interface IStorage {
   // User operations
@@ -462,6 +464,7 @@ export class MySQLStorage implements IStorage {
   }
 }
 
-// Export storage instance - will throw errors on method calls if not connected
-// This allows the server to start even without database connection
-export const storage: IStorage = new MySQLStorage();
+// Export storage instance based on configuration
+export const storage: IStorage = config.DATA_SOURCE === 'mysql' 
+  ? new MySQLStorage() 
+  : new MockStorage();

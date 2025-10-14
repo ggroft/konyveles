@@ -4,9 +4,26 @@
 
 The Sewing Recipe Manager is a full-stack web application designed to help users organize and manage their sewing projects. The application allows users to create and manage sewing recipes (project patterns), track materials inventory, and maintain customer information. Built with a modern tech stack, it provides an intuitive interface for managing the complete lifecycle of sewing projects from planning to execution.
 
-## Recent Changes (October 13, 2025)
+## Recent Changes (October 14, 2025)
 
-### Customer Order History Feature (Latest)
+### Configurable Data Source (Latest)
+- Added configuration file (`server/config.ts`) to switch between MySQL and mock data
+- Two storage modes available: MySQL (production) and Mock (development/testing)
+- Mock storage implementation with in-memory data for offline development
+- Environment variable `DATA_SOURCE` controls which storage to use
+- Default mode is 'mock' for easy setup without database configuration
+- See `CONFIG_README.md` for detailed setup instructions
+- Server logs indicate current data source on startup
+
+### MySQL Decimal Field Handling (October 13, 2025)
+- Fixed decimal field handling for MySQL compatibility
+- All decimal fields (prices, totals, discounts) now properly handled as strings from database
+- Updated frontend to parse string decimals before arithmetic operations
+- Order form and customer detail pages properly display decimal values
+- Date fields support both Date objects and string formats
+- Mock data updated to match MySQL data types
+
+### Customer Order History Feature
 - Added comprehensive order tracking for customers
 - Click on any customer in the table to view their order history
 - Customer detail page displays customer information and complete order history
@@ -82,16 +99,22 @@ Preferred communication style: Simple, everyday language.
 - Error handling middleware for centralized error responses
 
 **Database Layer**
-- **Drizzle ORM** configured for PostgreSQL
-- **Neon Database** serverless PostgreSQL as the database provider
+- **MySQL Database** on user's home server for offline operation
+- **Drizzle ORM** configured for MySQL
 - Schema defined in TypeScript with Drizzle-Zod integration for validation
 - Migration management via drizzle-kit
+- Decimal fields stored as strings (MySQL standard)
+- Full transaction support for atomic multi-table operations
 
 **Storage Pattern**
 - Abstract `IStorage` interface defining CRUD operations
-- Current implementation: `MemStorage` (in-memory storage for development)
-- Designed to be swapped with database-backed implementation
-- User schema defined with username/password fields (authentication ready)
+- **Two implementations available**:
+  1. `MySQLStorage` - Production database on home server
+  2. `MockStorage` - In-memory storage for development/testing
+- Configurable via `DATA_SOURCE` environment variable ('mysql' or 'mock')
+- Default mode is 'mock' for easy development without database setup
+- Both implementations provide identical API interface
+- Mock storage includes pre-populated test data and settings
 
 **API Design**
 - RESTful API structure with `/api` prefix convention
