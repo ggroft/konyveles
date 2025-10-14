@@ -13,8 +13,6 @@ import type {
   MaterialType, InsertMaterialType,
   Referrer, InsertReferrer,
 } from "@shared/schema";
-import { config } from "./config";
-import { MockStorage } from "./mock-storage";
 
 export interface IStorage {
   // User operations
@@ -464,7 +462,5 @@ export class MySQLStorage implements IStorage {
   }
 }
 
-// Export storage instance based on configuration
-export const storage: IStorage = config.DATA_SOURCE === 'mysql' 
-  ? new MySQLStorage() 
-  : new MockStorage();
+// Export MySQL storage instance
+export const storage: IStorage = new MySQLStorage();

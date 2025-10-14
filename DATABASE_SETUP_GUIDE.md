@@ -54,29 +54,23 @@ After creating the database, you need to configure the application to connect to
 
 ### Set Environment Variables
 
-You need to set these secrets in Replit:
+You need to set the DATABASE_URL environment variable:
 
-1. **DATABASE_URL** (format):
-   ```
-   mysql://username:password@hostname:port/database_name
-   ```
-   
-   Example:
-   ```
-   mysql://admin:mypassword@192.168.1.100:3306/sewing_manager
-   ```
+**DATABASE_URL Format:**
+```
+mysql://username:password@hostname:port/database_name
+```
 
-2. **DATA_SOURCE**:
-   ```
-   mysql
-   ```
+**Example:**
+```
+mysql://admin:mypassword@192.168.1.100:3306/sewing_manager
+```
 
 ### In Replit:
 
 1. Go to **Tools** → **Secrets**
 2. Add **DATABASE_URL** with your MySQL connection string
-3. Add **DATA_SOURCE** with value `mysql`
-4. Restart the application
+3. Restart the application
 
 ## What Gets Created
 
@@ -230,11 +224,10 @@ mysql -u your_username -p sewing_manager < database_setup.sql
 
 After successful database setup:
 
-1. ✅ Set `DATA_SOURCE=mysql` in Replit secrets
-2. ✅ Set `DATABASE_URL` with your connection string
-3. ✅ Restart the application
-4. ✅ Verify in logs: "Active Data Source: mysql"
-5. ✅ Start adding your customers, materials, and recipes!
+1. ✅ Set `DATABASE_URL` in Replit secrets with your connection string
+2. ✅ Restart the application
+3. ✅ Verify the application connects successfully
+4. ✅ Start adding your customers, materials, and recipes!
 
 ## Support
 

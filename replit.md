@@ -6,14 +6,12 @@ The Sewing Recipe Manager is a full-stack web application designed to help users
 
 ## Recent Changes (October 14, 2025)
 
-### Configurable Data Source (Latest)
-- Added configuration file (`server/config.ts`) to switch between MySQL and mock data
-- Two storage modes available: MySQL (production) and Mock (development/testing)
-- Mock storage implementation with in-memory data for offline development
-- Environment variable `DATA_SOURCE` controls which storage to use
-- Default mode is 'mock' for easy setup without database configuration
-- See `CONFIG_README.md` for detailed setup instructions
-- Server logs indicate current data source on startup
+### MySQL-Only Database Configuration (Latest)
+- Application now uses MySQL database exclusively
+- Removed mock data functionality for simplified production setup
+- Direct MySQL connection via DATABASE_URL environment variable
+- Database setup SQL script provided (`database_setup.sql`)
+- Comprehensive setup guide available (`DATABASE_SETUP_GUIDE.md`)
 
 ### MySQL Decimal Field Handling (October 13, 2025)
 - Fixed decimal field handling for MySQL compatibility
@@ -108,13 +106,10 @@ Preferred communication style: Simple, everyday language.
 
 **Storage Pattern**
 - Abstract `IStorage` interface defining CRUD operations
-- **Two implementations available**:
-  1. `MySQLStorage` - Production database on home server
-  2. `MockStorage` - In-memory storage for development/testing
-- Configurable via `DATA_SOURCE` environment variable ('mysql' or 'mock')
-- Default mode is 'mock' for easy development without database setup
-- Both implementations provide identical API interface
-- Mock storage includes pre-populated test data and settings
+- `MySQLStorage` implementation for all database operations
+- Connects to external MySQL database on user's home server
+- Requires `DATABASE_URL` environment variable for connection
+- All operations use Drizzle ORM with full transaction support
 
 **API Design**
 - RESTful API structure with `/api` prefix convention
