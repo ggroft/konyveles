@@ -184,7 +184,6 @@ export default function RecipesPage() {
 
         {filteredRecipes.length === 0 ? (
           <EmptyState
-            icon={Scissors}
             title="No Recipes Found"
             description={searchQuery ? "Try adjusting your search terms" : "Get started by creating your first sewing recipe"}
             actionLabel="Create Recipe"
@@ -195,7 +194,11 @@ export default function RecipesPage() {
             {filteredRecipes.map((recipe) => (
               <RecipeCard
                 key={recipe.id}
-                recipe={recipe}
+                id={recipe.id}
+                name={recipe.name}
+                description={recipe.description}
+                materialCount={recipe.materials.length}
+                imageUrl={recipe.imageUrl}
                 onEdit={handleEditRecipe}
                 onDelete={handleDeleteRecipe}
                 onView={handleViewRecipe}
@@ -211,7 +214,7 @@ export default function RecipesPage() {
             if (!open) setEditingRecipe(null);
           }}
           onSubmit={editingRecipe ? handleUpdateRecipe : handleAddRecipe}
-          inventoryMaterials={inventoryMaterials}
+          materialsInventory={inventoryMaterials}
           initialData={editingRecipe || undefined}
         />
       </div>
