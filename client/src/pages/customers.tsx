@@ -1,19 +1,77 @@
 import { useState } from "react";
 import { Plus, Users } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { CustomerTable } from "@/components/customer-table";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
 import { SearchBar } from "@/components/search-bar";
 import { EmptyState } from "@/components/empty-state";
-import { useCustomers } from "@/contexts/customer-context";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { Customer } from "@shared/schema";
 
 export default function CustomersPage() {
   const [, setLocation] = useLocation();
-  const { customers, addCustomer, updateCustomer, deleteCustomer } = useCustomers();
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingCustomer, setEditingCustomer] = useState<typeof customers[0] | null>(null);
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+
+  const { data: customers = [], isLoading } = useQuery<Customer[]>({
+    queryKey: ["/api/customers"],
+  });
+
+  const addMutation = useMutation({
+    mutationFn: (data: Omit<Customer, "id" | "createdAt" | "updatedAt">) =>
+      apiRequest("POST", "/api/customers", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+      toast({ title: "Customer added successfully" });
+      setIsFormOpen(false);
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error adding customer", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Customer> }) =>
+      apiRequest("PATCH", `/api/customers/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+      toast({ title: "Customer updated successfully" });
+      setEditingCustomer(null);
+      setIsFormOpen(false);
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error updating customer", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest("DELETE", `/api/customers/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+      toast({ title: "Customer deleted successfully" });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error deleting customer", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
 
   const filteredCustomers = customers.filter(
     (customer) =>
@@ -33,9 +91,7 @@ export default function CustomersPage() {
     email: string;
     referrer: string;
   }) => {
-    addCustomer(data);
-    setIsFormOpen(false);
-    console.log("Customer added:", data);
+    addMutation.mutate(data);
   };
 
   const handleEditCustomer = (id: string) => {
@@ -57,23 +113,29 @@ export default function CustomersPage() {
     referrer: string;
   }) => {
     if (editingCustomer) {
-      updateCustomer(editingCustomer.id, data);
-      setEditingCustomer(null);
-      setIsFormOpen(false);
-      console.log("Customer updated:", data);
+      updateMutation.mutate({ id: editingCustomer.id, data });
     }
   };
 
   const handleDeleteCustomer = (id: string) => {
     if (confirm("Are you sure you want to delete this customer?")) {
-      deleteCustomer(id);
-      console.log("Customer deleted:", id);
+      deleteMutation.mutate(id);
     }
   };
 
   const handleViewCustomer = (id: string) => {
     setLocation(`/customers/${id}`);
   };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-6 py-8 max-w-7xl">
+        <div className="text-center py-12 text-muted-foreground">
+          Loading customers...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-6 py-8 max-w-7xl">
@@ -127,8 +189,18 @@ export default function CustomersPage() {
           setIsFormOpen(open);
           if (!open) setEditingCustomer(null);
         }}
-        initialData={editingCustomer || undefined}
         onSubmit={editingCustomer ? handleUpdateCustomer : handleAddCustomer}
+        initialData={editingCustomer ? {
+          id: editingCustomer.id,
+          name: editingCustomer.name,
+          country: editingCustomer.country,
+          county: editingCustomer.county,
+          city: editingCustomer.city,
+          postalAddress: editingCustomer.postalAddress,
+          phoneNumber: editingCustomer.phoneNumber,
+          email: editingCustomer.email,
+          referrer: editingCustomer.referrer,
+        } : undefined}
       />
     </div>
   );
