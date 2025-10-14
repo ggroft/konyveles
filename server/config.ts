@@ -25,7 +25,8 @@ if (config.DATA_SOURCE === 'mysql' && !config.DATABASE_URL) {
 
 // Log current configuration
 console.log('📋 Configuration:');
-console.log(`   Data Source: ${config.DATA_SOURCE}`);
+console.log(`   DATA_SOURCE env var: ${process.env.DATA_SOURCE || '(not set - using default)'}`);
+console.log(`   Active Data Source: ${config.DATA_SOURCE}`);
 if (config.DATA_SOURCE === 'mysql') {
-  console.log(`   Database: ${config.DATABASE_URL ? '✓ Connected' : '✗ Not configured'}`);
+  console.log(`   Database URL: ${config.DATABASE_URL ? '✓ Connected' : '✗ Not configured'}`);
 }
