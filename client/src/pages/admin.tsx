@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Settings, DollarSign, Ruler, Tag, Plus, Edit, Trash2, Image, Users } from "lucide-react";
-import { useSettings, type UnitOfMeasure, type MaterialType, type Referrer } from "@/contexts/settings-context";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useSettings } from "@/contexts/settings-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,26 +30,34 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+
+interface UnitOfMeasure {
+  id: string;
+  name: string;
+  abbreviation: string;
+}
+
+interface MaterialType {
+  id: string;
+  name: string;
+}
+
+interface Referrer {
+  id: string;
+  name: string;
+  value: string;
+}
 
 export default function AdminPage() {
+  const { toast } = useToast();
   const {
     currency,
     currencySymbol,
-    unitsOfMeasure,
-    materialTypes,
-    referrers,
     recipeImageSize,
     updateCurrency,
     updateRecipeImageSize,
-    addUnitOfMeasure,
-    updateUnitOfMeasure,
-    deleteUnitOfMeasure,
-    addMaterialType,
-    updateMaterialType,
-    deleteMaterialType,
-    addReferrer,
-    updateReferrer,
-    deleteReferrer,
   } = useSettings();
 
   const [isCurrencyDialogOpen, setIsCurrencyDialogOpen] = useState(false);
@@ -56,16 +65,157 @@ export default function AdminPage() {
   const [tempCurrencySymbol, setTempCurrencySymbol] = useState(currencySymbol);
 
   const [isUnitDialogOpen, setIsUnitDialogOpen] = useState(false);
-  const [editingUnit, setEditingUnit] = useState<{ id: string; name: string; abbreviation: string } | null>(null);
+  const [editingUnit, setEditingUnit] = useState<UnitOfMeasure | null>(null);
   const [unitForm, setUnitForm] = useState({ name: "", abbreviation: "" });
 
   const [isTypeDialogOpen, setIsTypeDialogOpen] = useState(false);
-  const [editingType, setEditingType] = useState<{ id: string; name: string } | null>(null);
+  const [editingType, setEditingType] = useState<MaterialType | null>(null);
   const [typeForm, setTypeForm] = useState({ name: "" });
 
   const [isReferrerDialogOpen, setIsReferrerDialogOpen] = useState(false);
-  const [editingReferrer, setEditingReferrer] = useState<{ id: string; name: string; value: string } | null>(null);
+  const [editingReferrer, setEditingReferrer] = useState<Referrer | null>(null);
   const [referrerForm, setReferrerForm] = useState({ name: "", value: "" });
+
+  // Fetch units of measure from MySQL
+  const { data: unitsOfMeasure = [], isLoading: isLoadingUnits } = useQuery<UnitOfMeasure[]>({
+    queryKey: ["/api/settings/units-of-measure"],
+  });
+
+  // Fetch material types from MySQL
+  const { data: materialTypes = [], isLoading: isLoadingTypes } = useQuery<MaterialType[]>({
+    queryKey: ["/api/settings/material-types"],
+  });
+
+  // Fetch referrers from MySQL
+  const { data: referrers = [], isLoading: isLoadingReferrers } = useQuery<Referrer[]>({
+    queryKey: ["/api/settings/referrers"],
+  });
+
+  // Units mutations
+  const addUnitMutation = useMutation({
+    mutationFn: (data: { name: string; abbreviation: string }) =>
+      apiRequest("POST", "/api/settings/units-of-measure", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/units-of-measure"] });
+      toast({ title: "Unit of measure added successfully" });
+      setIsUnitDialogOpen(false);
+      setUnitForm({ name: "", abbreviation: "" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error adding unit", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateUnitMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<UnitOfMeasure> }) =>
+      apiRequest("PATCH", `/api/settings/units-of-measure/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/units-of-measure"] });
+      toast({ title: "Unit of measure updated successfully" });
+      setIsUnitDialogOpen(false);
+      setEditingUnit(null);
+      setUnitForm({ name: "", abbreviation: "" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error updating unit", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteUnitMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest("DELETE", `/api/settings/units-of-measure/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/units-of-measure"] });
+      toast({ title: "Unit of measure deleted successfully" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error deleting unit", description: error.message, variant: "destructive" });
+    },
+  });
+
+  // Material types mutations
+  const addTypeMutation = useMutation({
+    mutationFn: (data: { name: string }) =>
+      apiRequest("POST", "/api/settings/material-types", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/material-types"] });
+      toast({ title: "Material type added successfully" });
+      setIsTypeDialogOpen(false);
+      setTypeForm({ name: "" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error adding type", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateTypeMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<MaterialType> }) =>
+      apiRequest("PATCH", `/api/settings/material-types/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/material-types"] });
+      toast({ title: "Material type updated successfully" });
+      setIsTypeDialogOpen(false);
+      setEditingType(null);
+      setTypeForm({ name: "" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error updating type", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteTypeMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest("DELETE", `/api/settings/material-types/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/material-types"] });
+      toast({ title: "Material type deleted successfully" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error deleting type", description: error.message, variant: "destructive" });
+    },
+  });
+
+  // Referrers mutations
+  const addReferrerMutation = useMutation({
+    mutationFn: (data: { name: string; value: string }) =>
+      apiRequest("POST", "/api/settings/referrers", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/referrers"] });
+      toast({ title: "Referrer added successfully" });
+      setIsReferrerDialogOpen(false);
+      setReferrerForm({ name: "", value: "" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error adding referrer", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateReferrerMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Referrer> }) =>
+      apiRequest("PATCH", `/api/settings/referrers/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/referrers"] });
+      toast({ title: "Referrer updated successfully" });
+      setIsReferrerDialogOpen(false);
+      setEditingReferrer(null);
+      setReferrerForm({ name: "", value: "" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error updating referrer", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteReferrerMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest("DELETE", `/api/settings/referrers/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings/referrers"] });
+      toast({ title: "Referrer deleted successfully" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error deleting referrer", description: error.message, variant: "destructive" });
+    },
+  });
 
   const handleCurrencyUpdate = () => {
     updateCurrency(tempCurrency, tempCurrencySymbol);
@@ -86,18 +236,15 @@ export default function AdminPage() {
 
   const handleSaveUnit = () => {
     if (editingUnit) {
-      updateUnitOfMeasure(editingUnit.id, unitForm);
+      updateUnitMutation.mutate({ id: editingUnit.id, data: unitForm });
     } else {
-      addUnitOfMeasure(unitForm);
+      addUnitMutation.mutate(unitForm);
     }
-    setIsUnitDialogOpen(false);
-    setEditingUnit(null);
-    setUnitForm({ name: "", abbreviation: "" });
   };
 
   const handleDeleteUnit = (id: string) => {
     if (confirm("Are you sure you want to delete this unit of measure?")) {
-      deleteUnitOfMeasure(id);
+      deleteUnitMutation.mutate(id);
     }
   };
 
@@ -115,18 +262,15 @@ export default function AdminPage() {
 
   const handleSaveType = () => {
     if (editingType) {
-      updateMaterialType(editingType.id, typeForm);
+      updateTypeMutation.mutate({ id: editingType.id, data: typeForm });
     } else {
-      addMaterialType(typeForm);
+      addTypeMutation.mutate(typeForm);
     }
-    setIsTypeDialogOpen(false);
-    setEditingType(null);
-    setTypeForm({ name: "" });
   };
 
   const handleDeleteType = (id: string) => {
     if (confirm("Are you sure you want to delete this material type?")) {
-      deleteMaterialType(id);
+      deleteTypeMutation.mutate(id);
     }
   };
 
@@ -144,20 +288,27 @@ export default function AdminPage() {
 
   const handleSaveReferrer = () => {
     if (editingReferrer) {
-      updateReferrer(editingReferrer.id, referrerForm);
+      updateReferrerMutation.mutate({ id: editingReferrer.id, data: referrerForm });
     } else {
-      addReferrer(referrerForm);
+      addReferrerMutation.mutate(referrerForm);
     }
-    setIsReferrerDialogOpen(false);
-    setEditingReferrer(null);
-    setReferrerForm({ name: "", value: "" });
   };
 
   const handleDeleteReferrer = (id: string) => {
     if (confirm("Are you sure you want to delete this referrer?")) {
-      deleteReferrer(id);
+      deleteReferrerMutation.mutate(id);
     }
   };
+
+  if (isLoadingUnits || isLoadingTypes || isLoadingReferrers) {
+    return (
+      <div className="container mx-auto px-6 py-8">
+        <div className="text-center py-12 text-muted-foreground">
+          Loading settings...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto py-8 px-6 space-y-8">

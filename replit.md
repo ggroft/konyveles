@@ -6,12 +6,14 @@ The Sewing Recipe Manager is a full-stack web application designed to help users
 
 ## Recent Changes (October 14, 2025)
 
-### MySQL-Only Database Configuration (Latest)
-- Application now uses MySQL database exclusively
-- Removed mock data functionality for simplified production setup
-- Direct MySQL connection via DATABASE_URL environment variable
+### Complete MySQL Integration (Latest)
+- **All pages now use MySQL database exclusively** - no mock data anywhere
+- Recipes, materials, customers, orders, and admin settings all connected to MySQL
+- Admin settings (units of measure, material types, referrers) now stored in MySQL database
+- React Query used throughout for data fetching and mutations
+- Proper error handling and loading states on all pages
 - Database setup SQL script provided (`database_setup.sql`)
-- Comprehensive setup guide available (`DATABASE_SETUP_GUIDE.md`)
+- Comprehensive setup guide available (`MYSQL_SETUP_INSTRUCTIONS.md`)
 
 ### MySQL Decimal Field Handling (October 13, 2025)
 - Fixed decimal field handling for MySQL compatibility
@@ -75,11 +77,11 @@ Preferred communication style: Simple, everyday language.
 - Supports light/dark mode with theme persistence via localStorage
 
 **State Management**
-- **TanStack Query (React Query)** for server state management and data fetching
-- **React Context** for global state (SettingsContext, CustomerContext)
-- Currently using in-memory mock data (marked with "todo: remove mock functionality")
-- CustomerContext manages customer and order data globally
+- **TanStack Query (React Query)** for all server state management and data fetching
+- **React Context** for UI-only settings (SettingsContext for currency and image size preferences)
+- All data fetched from MySQL database via API
 - Optimistic updates and caching strategies configured via queryClient
+- Cache invalidation properly configured for real-time UI updates
 
 **Design Principles**
 - System-based design approach inspired by Notion and Linear
